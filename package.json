@@ -1,0 +1,1 @@
+{"name":"konkurs","version":"1.0.0","main":"server.js","scripts":{"start":"node --env-file=.env server.js"},"dependencies":{"telegraf":"^4.16.3"}}

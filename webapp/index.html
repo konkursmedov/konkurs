@@ -6,319 +6,306 @@
 <title>Konkurs | UZ</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root {
-  --bg:#100d20;
-  --card:#1c1830;
-  --card2:#25203d;
-  --text:#fff;
-  --muted:#9c96b5;
-  --purple:#9472ff;
-  --line:rgba(255,255,255,.08);
+:root{
+  --bg:#101014;--card:#1d1d20;--text:#fff;
+  --muted:#929298;--gold:#f2c94c;
+  --purple:#9472ff;--line:rgba(255,255,255,.09);
 }
 *{box-sizing:border-box}
 body{
-  margin:0;
-  background:var(--bg);
-  color:var(--text);
+  margin:0;background:var(--bg);color:var(--text);
   font-family:system-ui,-apple-system,sans-serif;
-  padding:env(safe-area-inset-top) 16px 105px;
+  padding:env(safe-area-inset-top) 14px 100px;
+  overflow-x:hidden;
 }
-.wrap{max-width:520px;margin:auto}
+.wrap{max-width:560px;margin:auto;position:relative;z-index:1}
 .header{
-  display:flex;justify-content:space-between;
-  align-items:center;padding:18px 2px;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:19px 3px;
 }
 .logo{font-size:21px;font-weight:900;letter-spacing:.5px}
 .logo span{color:var(--purple)}
-.status{
-  font-size:11px;background:#25203b;
-  color:#bcaaff;padding:7px 12px;border-radius:20px
+.live{
+  color:#70e0a0;background:#193327;
+  padding:7px 12px;border-radius:20px;font-size:11px;
 }
-.timer{
-  background:linear-gradient(120deg,#33245e,#211a3e);
-  border:1px solid var(--line);
-  border-radius:20px;padding:17px;margin-bottom:18px;
-}
-.timer small{color:#c0b6e7}
-.timer b{display:block;font-size:21px;margin-top:5px}
-.section-title{font-size:19px;font-weight:800;margin:20px 2px 13px}
+.section-title{font-size:19px;font-weight:850;margin:21px 3px 13px}
 .card{
   background:var(--card);border:1px solid var(--line);
-  border-radius:19px;padding:15px;margin-bottom:12px;
+  border-radius:19px;padding:15px;margin-bottom:13px;
 }
+.hidden{display:none!important}
+
+/* SUZUVCHI SVG BEZAKLAR */
+.floaters{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.float{
+  position:absolute;width:42px;height:42px;opacity:.13;
+  animation:float 8s ease-in-out infinite;
+}
+.float:nth-child(1){top:15%;left:4%;animation-delay:-2s}
+.float:nth-child(2){top:37%;right:4%;animation-delay:-5s}
+.float:nth-child(3){top:72%;left:7%;animation-delay:-1s}
+.float:nth-child(4){top:82%;right:8%;animation-delay:-4s}
+@keyframes float{
+  0%,100%{transform:translateY(0) rotate(-12deg)}
+  50%{transform:translateY(-25px) rotate(15deg)}
+}
+
+/* COUNTDOWN */
+.timer-card{
+  position:relative;overflow:hidden;
+  padding:18px;border-radius:22px;
+  background:linear-gradient(130deg,#30234f,#1c1830 75%);
+  border:1px solid rgba(180,150,255,.2);
+  margin-bottom:20px;
+}
+.timer-card:after{
+  content:"";position:absolute;width:150px;height:150px;
+  border-radius:50%;background:#9472ff20;right:-55px;top:-70px;
+}
+.timer-label{font-size:12px;color:#c7b9ed;position:relative;z-index:1}
+.timer-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:9px;margin-top:13px;position:relative;z-index:1;
+}
+.time-box{
+  min-width:0;text-align:center;
+  perspective:400px;
+}
+.time-number{
+  background:linear-gradient(160deg,#393052,#211b35);
+  border:1px solid #ffffff16;border-radius:13px;
+  padding:12px 3px;font-size:25px;font-weight:900;
+  font-variant-numeric:tabular-nums;
+  box-shadow:0 7px 0 #100d1c;
+  animation:cardIn .35s ease;
+}
+@keyframes cardIn{
+  from{transform:rotateX(-35deg);opacity:.5}
+  to{transform:rotateX(0);opacity:1}
+}
+.time-box small{display:block;color:#bcb2d5;font-size:10px;margin-top:12px}
+.timer-finished{margin-top:13px;color:var(--gold);font-weight:800}
+
+/* REYTING */
+.board{overflow:hidden;padding:0}
 .user{
-  display:flex;align-items:center;gap:12px;
-  padding:13px 12px;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:13px;
+  min-height:82px;padding:13px 15px;
+  position:relative;
 }
-.user:last-child{border-bottom:0}
+.user:not(:last-child):after{
+  content:"";position:absolute;bottom:0;right:0;
+  width:calc(100% - 78px);height:1px;background:var(--line);
+}
+.user.mine{background:#9472ff13}
 .rank{
-  width:28px;text-align:center;color:var(--muted);
-  font-weight:800;flex:none
+  width:26px;flex:none;text-align:center;
+  font-size:20px;font-weight:850;color:#929298;
 }
 .avatar{
-  width:43px;height:43px;border-radius:50%;
-  background:linear-gradient(135deg,#9977ff,#5338a8);
-  display:grid;place-items:center;font-weight:800;
-  overflow:hidden;flex:none
+  width:57px;height:57px;flex:none;border-radius:50%;
+  display:grid;place-items:center;overflow:hidden;
+  background:linear-gradient(135deg,#8f70f5,#5039a1);
+  font-size:20px;font-weight:800;
+  border:1px solid #ffffff16;
 }
 .avatar img{width:100%;height:100%;object-fit:cover}
 .info{flex:1;min-width:0}
-.name{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sub{font-size:12px;color:var(--muted);margin-top:3px}
+.name{
+  font-size:17px;font-weight:750;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.prize-line{
+  display:flex;align-items:center;gap:6px;
+  margin-top:5px;color:var(--gold);
+  font-size:14px;font-weight:700;
+  min-width:0;
+}
+.prize-line span{
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.prize-emoji{width:19px;height:19px;object-fit:contain;flex:none}
+.no-prize{color:#85818f;font-size:12px}
 .score{
-  background:#30264e;color:#cbbaff;
-  border-radius:12px;padding:7px 11px;
-  font-weight:800;font-size:13px;white-space:nowrap
+  flex:none;min-width:61px;text-align:center;
+  background:#493d1d;color:#f6d45f;
+  border-radius:30px;padding:10px 12px;
+  font-size:19px;font-weight:900;
 }
-.mine{background:rgba(148,114,255,.10)}
 .empty{text-align:center;padding:35px 15px;color:var(--muted)}
-.hidden{display:none!important}
-.friend-card{
-  text-align:center;padding:25px 17px;
-}
+.me-label{color:#bcaaff;font-size:11px;margin-top:4px}
+
+/* FRIENDS + PROFILE */
+.friend-card{text-align:center;padding:24px 17px}
 .big-icon{
-  width:75px;height:75px;border-radius:25px;
-  margin:0 auto 17px;background:#33265a;
-  display:grid;place-items:center;font-size:35px
+  width:72px;height:72px;border-radius:24px;
+  margin:0 auto 15px;background:#33265a;
+  display:grid;place-items:center;font-size:34px;
 }
-.friend-card h2{font-size:21px;margin:8px 0}
+.friend-card h2{font-size:20px;margin:8px 0}
 .friend-card p{color:var(--muted);font-size:14px;line-height:1.6}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.stat{background:#28213f;border-radius:15px;padding:16px 8px}
+.stat b{display:block;font-size:23px;color:#c7b4ff}
+.stat small{color:var(--muted);font-size:11px}
 .linkbox{
   background:#110e20;border:1px dashed #63518e;
-  border-radius:13px;padding:13px;
-  font-size:12px;word-break:break-all;
-  color:#c9baff;margin:18px 0
+  border-radius:13px;padding:13px;font-size:12px;
+  word-break:break-all;color:#c9baff;margin:18px 0;
 }
 .btn{
   width:100%;padding:14px;border:0;border-radius:14px;
-  background:var(--purple);color:white;
-  font-size:15px;font-weight:800;margin-top:9px;
+  background:var(--purple);color:white;font-size:14px;
+  font-weight:800;margin-top:9px;
 }
 .btn.secondary{background:#30264e;color:#d4c7ff}
 .profile-top{text-align:center;padding:24px 15px}
-.profile-top .avatar{width:82px;height:82px;margin:auto;font-size:28px}
+.profile-top .avatar{width:85px;height:85px;margin:auto;font-size:28px}
 .profile-top h2{margin:13px 0 4px}
 .profile-top p{color:var(--muted);margin:0;font-size:13px}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
-.stat{
-  background:#28213f;border-radius:15px;padding:17px 10px;text-align:center
+
+/* ADMIN */
+.admin-button{
+  margin-top:17px;background:#382b19;color:#f5d36c;
+  border:1px solid #7b612b;border-radius:13px;
+  width:100%;padding:13px;font-weight:800;
 }
-.stat b{display:block;font-size:23px;color:#c7b4ff}
-.stat small{color:var(--muted)}
+.admin-row{
+  display:grid;grid-template-columns:65px 1fr;
+  gap:9px;margin:12px 0;
+}
+.field{
+  width:100%;padding:12px;border-radius:11px;
+  background:#111116;color:#fff;border:1px solid #39343f;
+  outline:none;font-size:14px;min-width:0;
+}
+.field:focus{border-color:var(--purple)}
+.field-label{font-size:11px;color:var(--muted);display:block;margin:10px 0 5px}
+.prize-editor{
+  background:#25222b;border:1px solid var(--line);
+  border-radius:14px;padding:13px;margin:10px 0;
+}
+.editor-head{display:flex;justify-content:space-between;align-items:center}
+.delete-btn{border:0;background:#48252b;color:#ff9c9c;padding:7px 10px;border-radius:9px}
+.admin-actions{display:flex;gap:8px}
+.admin-actions button{flex:1}
+
+/* NAV */
 .nav{
-  position:fixed;bottom:0;left:0;right:0;
-  padding:10px 14px max(12px,env(safe-area-inset-bottom));
-  background:rgba(16,13,32,.96);
-  border-top:1px solid var(--line);
-  display:flex;justify-content:center;
-  backdrop-filter:blur(15px);
+  position:fixed;bottom:0;left:0;right:0;z-index:5;
+  padding:9px 14px max(12px,env(safe-area-inset-bottom));
+  background:#101014f5;border-top:1px solid var(--line);
+  display:flex;justify-content:center;backdrop-filter:blur(16px);
 }
-.nav-inner{
-  width:100%;max-width:520px;display:flex;gap:8px
-}
+.nav-inner{width:100%;max-width:560px;display:flex;gap:8px}
 .nav button{
   flex:1;background:none;border:0;color:var(--muted);
-  padding:9px 5px;border-radius:13px;
-  font-size:12px;font-weight:700
+  padding:8px 5px;border-radius:13px;font-size:12px;font-weight:700;
 }
 .nav button .ico{display:block;font-size:21px;margin-bottom:3px}
 .nav button.active{background:#30264e;color:#cbbaff}
 .toast{
-  position:fixed;bottom:100px;left:50%;
-  transform:translateX(-50%);
-  background:white;color:#171126;
-  border-radius:12px;padding:10px 17px;
-  font-size:13px;font-weight:700;
-  opacity:0;transition:.2s;pointer-events:none
+  position:fixed;bottom:100px;left:50%;z-index:10;
+  transform:translateX(-50%);background:white;color:#171126;
+  border-radius:12px;padding:11px 17px;font-size:13px;
+  font-weight:700;opacity:0;transition:.2s;pointer-events:none;
 }
 .toast.show{opacity:1}
-
-/* YANGI ANIMATSIYALI DIZAYN */
-body {
-  background:
-    radial-gradient(ellipse at 10% 5%,rgba(115,75,220,.22),transparent 35%),
-    radial-gradient(ellipse at 95% 35%,rgba(44,111,210,.13),transparent 35%),
-    #100d20;
-  overflow-x:hidden;
-}
-.wrap{position:relative}
-.header{position:relative;z-index:2}
-.logo{font-size:23px;letter-spacing:1px}
-.logo span{color:#ad91ff}
-.status{border:1px solid rgba(148,114,255,.3)}
-.timer{
-  position:relative;overflow:hidden;
-  padding:20px 15px 15px;
-  border-radius:25px;
-  background:linear-gradient(135deg,#49317f 0%,#29204f 55%,#19152f 100%);
-  border:1px solid rgba(190,165,255,.25);
-  box-shadow:0 15px 45px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.12);
-  margin:8px 0 24px;
-}
-.timer:before{
-  content:"";position:absolute;width:190px;height:190px;
-  right:-75px;top:-105px;border-radius:50%;
-  background:rgba(191,160,255,.15);filter:blur(2px);
-}
-.timer-heading{display:flex;justify-content:space-between;align-items:center;position:relative}
-.timer-heading small{font-size:10px;letter-spacing:2px;color:#c9b8ff;font-weight:800}
-.timer-heading h2{font-size:19px;margin:5px 0 0}
-.timer-live{font-size:10px;color:#a9ffcb;background:rgba(75,220,145,.12);padding:7px 10px;border-radius:20px}
-.countdown{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:22px;position:relative}
-.time-card{text-align:center;transform:rotate(-3deg);animation:cardFloat 3.5s ease-in-out infinite}
-.time-card:nth-child(even){transform:rotate(3deg);animation-delay:.5s}
-.time-card:nth-child(3){animation-delay:1s}
-.time-card:nth-child(4){animation-delay:1.5s}
-.time-inner{
-  height:66px;display:grid;place-items:center;
-  border-radius:14px;
-  background:linear-gradient(145deg,#fff,#dcd2ff 55%,#a997e6);
-  box-shadow:0 7px 0 #7560b8,0 12px 18px rgba(0,0,0,.25);
-  border:1px solid rgba(255,255,255,.7);
-  position:relative;overflow:hidden;
-}
-.time-inner:after{
-  content:"";position:absolute;left:0;right:0;top:50%;
-  border-top:1px solid rgba(75,53,130,.18);
-}
-.time-inner b{font-size:29px;color:#302052;font-weight:950;text-shadow:0 1px white}
-.time-card small{display:block;font-size:9px;letter-spacing:1px;color:#e0d6ff;font-weight:900;margin-top:13px}
-.time-card.tick .time-inner{animation:flipTick .35s ease}
-.timer-footer{position:relative;text-align:center;color:#c7b9ed;font-size:10px;margin-top:22px}
-.timer-footer span{margin-right:5px}
-@keyframes cardFloat{0%,100%{translate:0 0}50%{translate:0 -5px}}
-@keyframes flipTick{0%{transform:rotateX(0)}50%{transform:rotateX(80deg)}100%{transform:rotateX(0)}}
-
-/* Suzuvchi SVG bezaklar */
-.floaters{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
-.float-circle{position:absolute;border-radius:50%;border:1px solid rgba(178,145,255,.15);animation:floatAround 12s ease-in-out infinite}
-.float-circle.one{width:85px;height:85px;left:-35px;top:24%}
-.float-circle.two{width:125px;height:125px;right:-65px;top:48%;animation-delay:2s}
-.float-circle.three{width:48px;height:48px;left:12%;bottom:15%;animation-delay:4s}
-.float-icon{position:absolute;width:32px;height:32px;opacity:.45;animation:floatAround 8s ease-in-out infinite}
-.float-icon.star{right:8%;top:19%}
-.float-icon.gift{left:5%;top:58%;animation-delay:2s}
-.float-icon.cup{right:7%;bottom:17%;animation-delay:3s}
-@keyframes floatAround{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-22px) rotate(15deg)}}
-
-.section-title{position:relative;z-index:1}
-.card{position:relative;z-index:1;backdrop-filter:blur(8px)}
-.user{transition:background .2s}
-.user:active{background:rgba(148,114,255,.13)}
-.nav{z-index:5}
-.nav button{transition:.2s}
-.nav button.active{box-shadow:inset 0 0 0 1px rgba(175,145,255,.18)}
-.btn{transition:transform .15s,filter .15s}
-.btn:active{transform:scale(.97);filter:brightness(1.15)}
-@media(max-width:360px){
-  .countdown{gap:6px}
-  .time-inner{height:58px}
-  .time-inner b{font-size:25px}
-}
-
 </style>
 </head>
 <body>
-<div class="wrap">
 
+<div class="floaters" aria-hidden="true">
+  <svg class="float" viewBox="0 0 48 48" fill="none">
+    <path d="M8 19h32v23H8zM5 12h38v8H5zM24 12v30M24 12C8 12 10 0 17 4c4 2 7 8 7 8Zm0 0c16 0 14-12 7-8-4 2-7 8-7 8Z" stroke="#c4a5ff" stroke-width="3" stroke-linejoin="round"/>
+  </svg>
+  <svg class="float" viewBox="0 0 48 48" fill="none">
+    <path d="m24 3 6 13 14 2-10 10 2 15-12-7-12 7 2-15L4 18l14-2 6-13Z" stroke="#f2c94c" stroke-width="3" stroke-linejoin="round"/>
+  </svg>
+  <svg class="float" viewBox="0 0 48 48" fill="none">
+    <circle cx="24" cy="24" r="19" stroke="#a78bfa" stroke-width="3"/>
+    <path d="M15 25 21 31 34 17" stroke="#a78bfa" stroke-width="3" stroke-linecap="round"/>
+  </svg>
+  <svg class="float" viewBox="0 0 48 48" fill="none">
+    <path d="M24 4 29 17 43 18 32 27 36 42 24 34 12 42 16 27 5 18 19 17 24 4Z" stroke="#f2c94c" stroke-width="3" stroke-linejoin="round"/>
+  </svg>
+</div>
+
+<div class="wrap">
   <header class="header">
     <div class="logo">KONKURS <span>| UZ</span></div>
-    <div class="status">● LIVE</div>
+    <div class="live">● LIVE</div>
   </header>
-  <div class="floaters" aria-hidden="true">
-    <div class="float-circle one"></div>
-    <div class="float-circle two"></div>
-    <div class="float-circle three"></div>
-    <svg class="float-icon star" viewBox="0 0 24 24" fill="#c4a5ff"><path d="m12 2 2.8 6.2L22 11l-7.2 2.8L12 21l-2.8-7.2L2 11l7.2-2.8z"/></svg>
-    <svg class="float-icon gift" viewBox="0 0 24 24" fill="none" stroke="#d9c8ff" stroke-width="1.7"><path d="M3 10h18v11H3zM2 6h20v4H2zM12 6v15M12 6C5 6 5 1 9 2c2 .5 3 4 3 4Zm0 0c7 0 7-5 3-4-2 .5-3 4-3 4Z"/></svg>
-    <svg class="float-icon cup" viewBox="0 0 24 24" fill="none" stroke="#e9caff" stroke-width="1.7"><path d="M7 3h10v5a5 5 0 0 1-10 0V3Zm5 10v6m-5 2h10M7 5H3v3a4 4 0 0 0 4 4m10-7h4v3a4 4 0 0 1-4 4"/></svg>
+
+  <div class="timer-card">
+    <div class="timer-label">⏳ KONKURS TUGASHIGA QOLDI</div>
+    <div class="timer-grid" id="timerGrid">
+      <div class="time-box"><div class="time-number">--</div><small>KUN</small></div>
+      <div class="time-box"><div class="time-number">--</div><small>SOAT</small></div>
+      <div class="time-box"><div class="time-number">--</div><small>DAQIQA</small></div>
+      <div class="time-box"><div class="time-number">--</div><small>SONIYA</small></div>
+    </div>
+    <div id="timerFinished" class="timer-finished hidden">🏁 Konkurs yakunlandi</div>
   </div>
 
-
-  <div class="timer">
-    <div class="timer-heading">
-      <div>
-        <small>KATTA KONKURSGACHA</small>
-        <h2>Vaqt tugashiga</h2>
-      </div>
-      <span class="timer-live">● LIVE</span>
-    </div>
-    <div class="countdown">
-      <div class="time-card"><div class="time-inner"><b id="days">00</b></div><small>KUN</small></div>
-      <div class="time-card"><div class="time-inner"><b id="hours">00</b></div><small>SOAT</small></div>
-      <div class="time-card"><div class="time-inner"><b id="minutes">00</b></div><small>DAQIQA</small></div>
-      <div class="time-card"><div class="time-inner"><b id="seconds">00</b></div><small>SONIYA</small></div>
-    </div>
-    <div class="timer-footer"><span>🏆</span> G‘oliblar konkurs yakunida aniqlanadi</div>
-  </div>
-
-  <!-- REYTING -->
   <section id="ratingPage">
     <div class="section-title">🏆 Ishtirokchilar reytingi</div>
-    <div class="card" id="board">
+    <div class="card board" id="board">
       <div class="empty">Reyting yuklanmoqda...</div>
     </div>
   </section>
 
-  <!-- DOSTLAR -->
   <section id="friendsPage" class="hidden">
     <div class="section-title">👥 Do‘stlar</div>
     <div class="card friend-card">
       <div class="big-icon">🎁</div>
       <h2>Do‘stlaringizni taklif qiling!</h2>
-      <p>Maxsus havolangizni do‘stlaringizga yuboring. Ular konkursga qo‘shilganda reytingingiz oshadi.</p>
-
+      <p>Maxsus havolangizni ulashing. Do‘stlaringiz konkursga qo‘shilsa, reytingingiz oshadi.</p>
       <div class="stats">
-        <div class="stat">
-          <b id="friendCount">0</b>
-          <small>Taklif qilingan do‘stlar</small>
-        </div>
-        <div class="stat">
-          <b id="friendRank">–</b>
-          <small>Reytingdagi o‘rningiz</small>
-        </div>
+        <div class="stat"><b id="friendCount">0</b><small>Taklif qilingan do‘stlar</small></div>
+        <div class="stat"><b id="friendRank">–</b><small>Reytingdagi o‘rningiz</small></div>
       </div>
-
       <div class="linkbox" id="refLink">Havola yuklanmoqda...</div>
       <button class="btn" id="inviteBtn">➕ Do‘st qo‘shish</button>
       <button class="btn secondary" id="copyBtn">Havolani nusxalash</button>
     </div>
   </section>
 
-  <!-- PROFIL -->
   <section id="profilePage" class="hidden">
     <div class="section-title">👤 Mening profilim</div>
     <div class="card profile-top">
       <div class="avatar" id="profileAvatar">?</div>
       <h2 id="profileName">Yuklanmoqda...</h2>
       <p>Telegram ishtirokchisi</p>
-
       <div class="stats">
-        <div class="stat">
-          <b id="profileRank">–</b>
-          <small>Reytingdagi o‘rin</small>
-        </div>
-        <div class="stat">
-          <b id="profileScore">0</b>
-          <small>Taklif qilingan do‘stlar</small>
-        </div>
+        <div class="stat"><b id="profileRank">–</b><small>Reytingdagi o‘rin</small></div>
+        <div class="stat"><b id="profileScore">0</b><small>Taklif qilingan do‘stlar</small></div>
       </div>
+      <button id="adminOpen" class="admin-button hidden">⚙️ ADMIN PANEL</button>
     </div>
   </section>
 
+  <section id="adminPage" class="hidden">
+    <div class="section-title">⚙️ Sovrinlarni boshqarish</div>
+    <div class="card">
+      <p style="color:#aaa;font-size:13px;line-height:1.5">
+        Har bir o‘rin uchun sovrin nomi va Telegram custom emoji ID kiriting.
+        Emoji ID bo‘sh qolsa, odatiy sovg‘a belgisi chiqadi.
+      </p>
+      <div id="prizeEditors"></div>
+      <button class="btn secondary" id="addPrize">＋ Yangi o‘rin qo‘shish</button>
+      <button class="btn" id="savePrizes">💾 O‘zgarishlarni saqlash</button>
+      <button class="btn secondary" id="backProfile">Profilga qaytish</button>
+    </div>
+  </section>
 </div>
 
 <nav class="nav">
   <div class="nav-inner">
-    <button class="active" data-page="rating">
-      <span class="ico">🏆</span>Reyting
-    </button>
-    <button data-page="friends">
-      <span class="ico">👥</span>Do‘stlar
-    </button>
-    <button data-page="profile">
-      <span class="ico">👤</span>Profil
-    </button>
+    <button class="active" data-page="rating"><span class="ico">🏆</span>Reyting</button>
+    <button data-page="friends"><span class="ico">👥</span>Do‘stlar</button>
+    <button data-page="profile"><span class="ico">👤</span>Profil</button>
   </div>
 </nav>
 
@@ -327,180 +314,212 @@ body {
 <script>
 const tg = window.Telegram?.WebApp;
 if(tg){
-  tg.ready();
-  tg.expand();
-  try{
-    tg.setHeaderColor('#100d20');
-    tg.setBackgroundColor('#100d20');
-  }catch(e){}
+  tg.ready();tg.expand();
+  try{tg.setHeaderColor('#101014');tg.setBackgroundColor('#101014')}catch(e){}
 }
 
-const API_URL = '/api/contest';
-let data = null;
-let endMs = 0;
+const API_URL='/api/contest';
+let data=null,endMs=0,adminPrizes=[];
+const $=id=>document.getElementById(id);
 
-const $ = id => document.getElementById(id);
-
-function esc(value){
-  return String(value ?? '').replace(/[&<>"']/g, c => ({
-    '&':'&amp;','<':'&lt;','>':'&gt;',
-    '"':'&quot;',"'":'&#39;'
+function esc(v){
+  return String(v??'').replace(/[&<>"']/g,c=>({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
   })[c]);
 }
-
 function showToast(message){
-  const el = $('toast');
-  el.textContent = message;
-  el.classList.add('show');
-  setTimeout(()=>el.classList.remove('show'),1800);
+  const el=$('toast');el.textContent=message;
+  el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1900);
 }
-
 function avatarHTML(user){
-  const initial = esc((user.name || '?').trim().charAt(0).toUpperCase());
-  if(user.photo){
-    return `<img src="${esc(user.photo)}" alt="">`;
+  const initial=esc((user.name||'?').trim().charAt(0).toUpperCase());
+  return user.photo
+    ? `<img src="${esc(user.photo)}" alt="" onerror="this.remove()">`
+    : initial;
+}
+function prizeHTML(prize){
+  if(!prize || !prize.label){
+    return '<div class="no-prize">Sovrin belgilanmagan</div>';
   }
-  return initial;
+  const emoji=prize.emojiId
+    ? `<img class="prize-emoji" src="/api/emoji/${encodeURIComponent(prize.emojiId)}" onerror="this.style.display='none'">`
+    : '<span>🎁</span>';
+  return `<div class="prize-line">${emoji}<span>${esc(prize.label)}</span></div>`;
 }
 
 function render(){
-  const list = data.leaderboard || [];
-  const me = data.me || {};
-
-  // Oddiy ketma-ket reyting
-  $('board').innerHTML = list.length
-    ? list.map((u,i)=>`
-      <div class="user ${String(u.id)===String(me.id)?'mine':''}">
-        <div class="rank">${i+1}</div>
-        <div class="avatar">${avatarHTML(u)}</div>
-        <div class="info">
-          <div class="name">${esc(u.name || 'Ishtirokchi')}</div>
-          <div class="sub">${String(u.id)===String(me.id)?'Bu siz':'Konkurs ishtirokchisi'}</div>
-        </div>
-        <div class="score">${Number(u.score)||0} ta</div>
+  const list=data.leaderboard||[],me=data.me||{};
+  $('board').innerHTML=list.length?list.map((u,i)=>`
+    <div class="user ${String(u.id)===String(me.id)?'mine':''}">
+      <div class="rank">${u.rank||i+1}</div>
+      <div class="avatar">${avatarHTML(u)}</div>
+      <div class="info">
+        <div class="name">${esc(u.name||'Ishtirokchi')}</div>
+        ${prizeHTML(u.prize)}
+        ${String(u.id)===String(me.id)?'<div class="me-label">Bu siz</div>':''}
       </div>
-    `).join('')
-    : '<div class="empty">Hozircha qatnashchilar yo‘q.</div>';
+      <div class="score">${Number(u.score)||0}</div>
+    </div>
+  `).join(''):'<div class="empty">Hozircha qatnashchilar yo‘q.</div>';
 
-  const score = Number(me.score)||0;
-  const rank = me.rank || '–';
+  const score=Number(me.score)||0,rank=me.rank||'–';
+  $('friendCount').textContent=score;
+  $('friendRank').textContent=rank;
+  $('profileRank').textContent=rank;
+  $('profileScore').textContent=score;
+  $('profileName').textContent=me.name||'Ishtirokchi';
+  $('profileAvatar').innerHTML=avatarHTML(me);
+  $('refLink').textContent=me.link||'Havola mavjud emas';
 
-  $('friendCount').textContent = score;
-  $('friendRank').textContent = rank;
-  $('profileRank').textContent = rank;
-  $('profileScore').textContent = score;
-  $('profileName').textContent = me.name || 'Ishtirokchi';
-  $('profileAvatar').innerHTML = avatarHTML(me);
-
-  $('refLink').textContent = me.link || 'Havola mavjud emas';
-
-  endMs = new Date(data.ends_at).getTime();
+  if(me.isAdmin){
+    $('adminOpen').classList.remove('hidden');
+  }else{
+    $('adminOpen').classList.add('hidden');
+  }
+  endMs=new Date(data.ends_at).getTime();
   updateTimer();
 }
 
-
 function updateTimer(){
-  if(!endMs || isNaN(endMs)){
-    ['days','hours','minutes','seconds'].forEach(id=>$(id).textContent='--');
+  if(!endMs||isNaN(endMs))return;
+  const left=Math.max(0,endMs-Date.now());
+  if(left<=0){
+    $('timerGrid').classList.add('hidden');
+    $('timerFinished').classList.remove('hidden');
     return;
   }
+  $('timerFinished').classList.add('hidden');
+  $('timerGrid').classList.remove('hidden');
 
-  const left = Math.max(0,endMs-Date.now());
-  const values = {
-    days: Math.floor(left/86400000),
-    hours: Math.floor(left%86400000/3600000),
-    minutes: Math.floor(left%3600000/60000),
-    seconds: Math.floor(left%60000/1000)
-  };
+  const values=[
+    Math.floor(left/86400000),
+    Math.floor(left%86400000/3600000),
+    Math.floor(left%3600000/60000),
+    Math.floor(left%60000/1000)
+  ];
+  const labels=['KUN','SOAT','DAQIQA','SONIYA'];
+  $('timerGrid').innerHTML=values.map((v,i)=>`
+    <div class="time-box">
+      <div class="time-number">${String(v).padStart(i===0?1:2,'0')}</div>
+      <small>${labels[i]}</small>
+    </div>
+  `).join('');
+}
 
-  Object.entries(values).forEach(([id,value])=>{
-    const el = $(id);
-    const next = id === 'days' ? String(value) : String(value).padStart(2,'0');
-    if(el.textContent !== next){
-      el.textContent = next;
-      const card = el.closest('.time-card');
-      card.classList.remove('tick');
-      void card.offsetWidth;
-      card.classList.add('tick');
+async function api(path,options={}){
+  const response=await fetch(path,{
+    ...options,
+    headers:{
+      'X-Init-Data':tg?tg.initData:'',
+      ...(options.headers||{})
     }
   });
-
-  if(left===0){
-    document.querySelector('.timer-heading h2').textContent='Konkurs yakunlandi';
-  }
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(result.error||'Server xatosi: '+response.status);
+  return result;
 }
 
 async function load(){
   try{
-    const response = await fetch(API_URL,{
-      headers:{'X-Init-Data':tg ? tg.initData : ''}
-    });
-
-    if(!response.ok){
-      throw new Error('Server xatosi: '+response.status);
-    }
-
-    data = await response.json();
+    data=await api(API_URL);
     render();
-
   }catch(error){
-    $('board').innerHTML =
-      `<div class="empty">${esc(error.message)}<br><br>Botga /start yuboring.</div>`;
-    $('timer').textContent = 'Ma’lumot yuklanmadi';
+    $('board').innerHTML=`<div class="empty">${esc(error.message)}<br><br>Botga /start yuboring.</div>`;
+    $('timerGrid').classList.add('hidden');
   }
 }
 
 function openPage(page){
-  ['rating','friends','profile'].forEach(name=>{
+  ['rating','friends','profile','admin'].forEach(name=>{
     $(name+'Page').classList.toggle('hidden',name!==page);
   });
-
   document.querySelectorAll('.nav button').forEach(btn=>{
     btn.classList.toggle('active',btn.dataset.page===page);
   });
 }
-
 document.querySelectorAll('.nav button').forEach(btn=>{
   btn.addEventListener('click',()=>openPage(btn.dataset.page));
 });
 
 function invite(){
-  if(!data?.me?.link){
-    showToast('Havola hali tayyor emas');
-    return;
-  }
-
-  const url = 'https://t.me/share/url?url='+
-    encodeURIComponent(data.me.link)+
+  if(!data?.me?.link)return showToast('Havola hali tayyor emas');
+  const url='https://t.me/share/url?url='+encodeURIComponent(data.me.link)+
     '&text='+encodeURIComponent('Konkursga qo‘shiling!');
-
-  if(tg) tg.openTelegramLink(url);
-  else window.open(url,'_blank');
+  if(tg)tg.openTelegramLink(url);else window.open(url,'_blank');
 }
-
 async function copyLink(){
-  const link = data?.me?.link;
-  if(!link){
-    showToast('Havola mavjud emas');
-    return;
-  }
-
-  try{
-    await navigator.clipboard.writeText(link);
-    showToast('Havola nusxalandi!');
-  }catch(e){
-    showToast('Nusxalash imkoni bo‘lmadi');
-  }
+  const link=data?.me?.link;
+  if(!link)return showToast('Havola mavjud emas');
+  try{await navigator.clipboard.writeText(link);showToast('Havola nusxalandi!')}
+  catch(e){showToast('Nusxalash imkoni bo‘lmadi')}
 }
 
-$('inviteBtn').onclick = invite;
-$('copyBtn').onclick = copyLink;
+/* ADMIN PANEL */
+function addPrizeEditor(prize={rank:adminPrizes.length+1,label:'',emojiId:''}){
+  const box=document.createElement('div');
+  box.className='prize-editor';
+  box.innerHTML=`
+    <div class="editor-head">
+      <b>🏆 Sovrin</b>
+      <button class="delete-btn" type="button">O‘chirish</button>
+    </div>
+    <div class="admin-row">
+      <div><label class="field-label">O‘RIN</label>
+        <input class="field rank-input" type="number" min="1" max="100" value="${esc(prize.rank)}">
+      </div>
+      <div><label class="field-label">SOVRIN NOMI</label>
+        <input class="field label-input" maxlength="100" placeholder="Masalan: 100 Stars" value="${esc(prize.label)}">
+      </div>
+    </div>
+    <label class="field-label">CUSTOM EMOJI ID (ixtiyoriy)</label>
+    <input class="field emoji-input" inputmode="numeric" placeholder="Masalan: 5258330865674494479" value="${esc(prize.emojiId||'')}">
+  `;
+  box.querySelector('.delete-btn').onclick=()=>box.remove();
+  $('prizeEditors').appendChild(box);
+}
+function collectPrizes(){
+  return [...$('prizeEditors').querySelectorAll('.prize-editor')].map(box=>({
+    rank:Number(box.querySelector('.rank-input').value),
+    label:box.querySelector('.label-input').value.trim(),
+    emojiId:box.querySelector('.emoji-input').value.trim()
+  }));
+}
+async function openAdmin(){
+  if(!data?.me?.isAdmin)return showToast('Admin ruxsati yo‘q');
+  try{
+    const result=await api('/api/admin/prizes');
+    adminPrizes=result.prizes||[];
+    $('prizeEditors').innerHTML='';
+    adminPrizes.forEach(p=>addPrizeEditor(p));
+    if(!adminPrizes.length)addPrizeEditor();
+    openPage('admin');
+  }catch(e){showToast(e.message)}
+}
+async function savePrizes(){
+  try{
+    const prizes=collectPrizes();
+    if(!prizes.length)return showToast('Kamida bitta sovrin kiriting');
+    const result=await api('/api/admin/prizes',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({prizes})
+    });
+    showToast('Sovrinlar saqlandi!');
+    await load();
+    openPage('profile');
+  }catch(e){showToast(e.message)}
+}
+
+$('inviteBtn').onclick=invite;
+$('copyBtn').onclick=copyLink;
+$('adminOpen').onclick=openAdmin;
+$('addPrize').onclick=()=>addPrizeEditor();
+$('savePrizes').onclick=savePrizes;
+$('backProfile').onclick=()=>openPage('profile');
 
 load();
 setInterval(updateTimer,1000);
-document.addEventListener('visibilitychange',()=>{
-  if(!document.hidden) load();
-});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
 </script>
 </body>
 </html>

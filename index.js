@@ -46,7 +46,7 @@ const PRIZES = [
   { type: 'stars', amount: 10 }
 ];
 
-const CONTEST_DURATION = 3 * 86400000 + 5 * 3600000;
+const CONTEST_DURATION = 30 * 86400000;
 
 // ================= MA'LUMOTLAR =================
 
@@ -57,6 +57,12 @@ function loadData() {
     return {
       users: parsed.users || {},
       pendingRefs: parsed.pendingRefs || {},
+      prizes: Array.isArray(parsed.prizes) ? parsed.prizes : PRIZES.map((p, i) => ({
+        rank: i + 1,
+        label: p.type === 'premium' ? 'Telegram Premium ' + (p.label || '') : p.amount + ' Stars',
+        emojiId: ''
+      })),
+      durationVersion: parsed.durationVersion || 0,
       ends_at: parsed.ends_at || new Date(
         Date.now() + CONTEST_DURATION
       ).toISOString()
@@ -65,6 +71,12 @@ function loadData() {
     return {
       users: {},
       pendingRefs: {},
+      prizes: PRIZES.map((p, i) => ({
+        rank: i + 1,
+        label: p.type === 'premium' ? 'Telegram Premium ' + (p.label || '') : p.amount + ' Stars',
+        emojiId: ''
+      })),
+      durationVersion: 0,
       ends_at: new Date(
         Date.now() + CONTEST_DURATION
       ).toISOString()
@@ -73,6 +85,14 @@ function loadData() {
 }
 
 let db = loadData();
+
+// 30 kunlik muddatga bir martalik o'tish
+if (db.durationVersion !== 1) {
+  db.ends_at = new Date(Date.now() + CONTEST_DURATION).toISOString();
+  db.durationVersion = 1;
+}
+
+if (!Array.isArray(db.prizes)) db.prizes = [];
 
 function saveData() {
   const temp = DATA_FILE + '.tmp';
@@ -104,8 +124,9 @@ function getLeaderboard() {
     .map(user => ({
       id: String(user.id),
       name: user.name || 'Foydalanuvchi',
-      photo: null,
-      score: getScore(user.id)
+      photo: '/api/avatar/' + encodeURIComponent(String(user.id)),
+      score: getScore(user.id),
+      prize: (db.prizes || []).find(p => Number(p.rank) === 0) || null
     }))
     .sort((a, b) => {
       return b.score - a.score ||
@@ -113,7 +134,8 @@ function getLeaderboard() {
     })
     .map((user, index) => ({
       ...user,
-      rank: index + 1
+      rank: index + 1,
+      prize: (db.prizes || []).find(p => Number(p.rank) === index + 1) || null
     }));
 }
 
@@ -397,6 +419,122 @@ function verifyInitData(initData) {
   }
 }
 
+// Telegram avatar va custom emoji rasmlarini xavfsiz uzatish
+const mediaCache = new Map();
+
+async function sendTelegramFile(res, cacheKey, fileId) {
+  try {
+    if (mediaCache.has(cacheKey)) {
+      const item = mediaCache.get(cacheKey);
+      res.setHeader('Content-Type', item.type);
+      res.setHeader('Cache-Control', 'public, max-age=3600');
+      return res.send(item.buffer);
+    }
+
+    const fileUrl = await bot.telegram.getFileLink(fileId);
+    const response = await fetch(fileUrl.href || String(fileUrl));
+
+    if (!response.ok) return res.status(404).end();
+
+    const buffer = Buffer.from(await response.arrayBuffer());
+    const type = response.headers.get('content-type') || 'image/webp';
+
+    mediaCache.set(cacheKey, { buffer, type });
+    if (mediaCache.size > 300) mediaCache.delete(mediaCache.keys().next().value);
+
+    res.setHeader('Content-Type', type);
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    return res.send(buffer);
+  } catch (error) {
+    console.error('Telegram media xatosi:', error.message);
+    return res.status(404).end();
+  }
+}
+
+app.get('/api/avatar/:id', async (req, res) => {
+  const id = req.params.id;
+  if (!/^\d{1,20}$/.test(id)) return res.status(400).end();
+
+  try {
+    const result = await bot.telegram.getUserProfilePhotos(Number(id), 0, 1);
+    const photo = result.photos?.[0]?.slice(-1)[0];
+    if (!photo) return res.status(404).end();
+
+    return sendTelegramFile(res, 'avatar:' + id, photo.file_id);
+  } catch {
+    return res.status(404).end();
+  }
+});
+
+app.get('/api/emoji/:id', async (req, res) => {
+  const id = req.params.id;
+  if (!/^\\d{5,30}$/.test(id)) return res.status(400).end();
+
+  try {
+    const stickers = await bot.telegram.getCustomEmojiStickers([id]);
+    const sticker = stickers?.[0];
+    if (!sticker) return res.status(404).end();
+
+    return sendTelegramFile(res, 'emoji:' + id, sticker.file_id);
+  } catch {
+    return res.status(404).end();
+  }
+});
+
+// Admin API: faqat ADMIN_ID egasi foydalanadi
+function verifyAdminRequest(req) {
+  const id = verifyInitData(req.get('X-Init-Data') || '');
+  return Boolean(id && isAdmin(id));
+}
+
+app.get('/api/admin/prizes', (req, res) => {
+  if (!verifyAdminRequest(req)) {
+    return res.status(403).json({ error: 'Admin ruxsati kerak.' });
+  }
+  res.json({ prizes: db.prizes || [] });
+});
+
+app.post('/api/admin/prizes', (req, res) => {
+  if (!verifyAdminRequest(req)) {
+    return res.status(403).json({ error: 'Admin ruxsati kerak.' });
+  }
+
+  const incoming = req.body?.prizes;
+  if (!Array.isArray(incoming) || incoming.length > 100) {
+    return res.status(400).json({ error: 'Sovrinlar ro‘yxati noto‘g‘ri.' });
+  }
+
+  const ranks = new Set();
+  const cleaned = [];
+
+  for (const item of incoming) {
+    const rank = Number(item.rank);
+    const label = String(item.label || '').trim();
+    const emojiId = String(item.emojiId || '').trim();
+
+    if (!Number.isInteger(rank) || rank < 1 || rank > 100) {
+      return res.status(400).json({ error: 'O‘rin 1 dan 100 gacha bo‘lishi kerak.' });
+    }
+    if (!label || label.length > 100) {
+      return res.status(400).json({ error: 'Sovg‘a nomi 1–100 belgi bo‘lishi kerak.' });
+    }
+    if (emojiId && !/^\d{5,30}$/.test(emojiId)) {
+      return res.status(400).json({ error: 'Custom emoji ID noto‘g‘ri.' });
+    }
+    if (ranks.has(rank)) {
+      return res.status(400).json({ error: 'Bir o‘rin ikki marta kiritilgan.' });
+    }
+
+    ranks.add(rank);
+    cleaned.push({ rank, label, emojiId });
+  }
+
+  db.prizes = cleaned.sort((a, b) => a.rank - b.rank);
+  saveData();
+
+  res.json({ ok: true, prizes: db.prizes });
+});
+
 // Haqiqiy konkurs ma'lumotlari
 app.get('/api/contest', (req, res) => {
   const initData = req.get('X-Init-Data') || '';
@@ -427,7 +565,7 @@ app.get('/api/contest', (req, res) => {
   const username = bot.botInfo.username;
 
   res.json({
-    prizes: PRIZES,
+    prizes: db.prizes || [],
     ends_at: db.ends_at,
 
     leaderboard: leaderboard.slice(0, 100),
@@ -438,6 +576,7 @@ app.get('/api/contest', (req, res) => {
       photo: null,
       score: getScore(myId),
       rank: myPosition + 1,
+      isAdmin: isAdmin(myId),
       link: `https://t.me/${username}?start=ref_${myId}`
     }
   });

@@ -341,10 +341,13 @@ function prizeHTML(prize){
   if(!prize || !prize.label){
     return '<div class="no-prize">Sovrin belgilanmagan</div>';
   }
-  const emoji=prize.emojiId
-    ? `<img class="prize-emoji" src="/api/emoji/${encodeURIComponent(prize.emojiId)}" onerror="this.style.display='none'">`
+
+  const emoji = prize.emojiId
+    ? '<tg-emoji class="prize-emoji" data-id="' + esc(prize.emojiId) + '"></tg-emoji>'
     : '<span>🎁</span>';
-  return `<div class="prize-line">${emoji}<span>${esc(prize.label)}</span></div>`;
+
+  return '<div class="prize-line">' + emoji +
+    '<span>' + esc(prize.label) + '</span></div>';
 }
 
 function render(){
@@ -520,6 +523,59 @@ $('backProfile').onclick=()=>openPage('profile');
 load();
 setInterval(updateTimer,1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+</script>
+
+<script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+<script id="tg-emoji-renderer">
+if (!customElements.get('tg-emoji')) {
+  customElements.define('tg-emoji', class extends HTMLElement {
+    async connectedCallback() {
+      if (this.dataset.loaded) return;
+      this.dataset.loaded = '1';
+
+      const id = this.dataset.id;
+      if (!id) return;
+
+      try {
+        const base = '/api/emoji/' + encodeURIComponent(id);
+        const response = await fetch(base + '?meta=1');
+        if (!response.ok) throw new Error('Emoji topilmadi');
+
+        const info = await response.json();
+        let element;
+
+        if (info.type === 'tgs') {
+          element = document.createElement('lottie-player');
+          element.setAttribute('src', base);
+          element.setAttribute('background', 'transparent');
+          element.setAttribute('speed', '1');
+          element.setAttribute('loop', '');
+          element.setAttribute('autoplay', '');
+        } else if (info.type === 'video') {
+          element = document.createElement('video');
+          element.src = base;
+          element.autoplay = true;
+          element.loop = true;
+          element.muted = true;
+          element.playsInline = true;
+        } else {
+          element = document.createElement('img');
+          element.src = base;
+          element.alt = 'Emoji';
+        }
+
+        element.style.width = '19px';
+        element.style.height = '19px';
+        element.style.objectFit = 'contain';
+        element.style.display = 'inline-block';
+
+        this.replaceChildren(element);
+      } catch (error) {
+        console.warn('Emoji yuklanmadi:', id, error);
+      }
+    }
+  });
+}
 </script>
 </body>
 </html>

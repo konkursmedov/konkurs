@@ -6,6 +6,7 @@ const express = require('express');
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+const zlib = require('zlib');
 
 // ================= SOZLAMALAR =================
 
@@ -126,7 +127,7 @@ function getLeaderboard() {
       name: user.name || 'Foydalanuvchi',
       photo: '/api/avatar/' + encodeURIComponent(String(user.id)),
       score: getScore(user.id),
-      prize: (db.prizes || []).find(p => Number(p.rank) === 0) || null
+      prize: null
     }))
     .sort((a, b) => {
       return b.score - a.score ||
@@ -467,19 +468,60 @@ app.get('/api/avatar/:id', async (req, res) => {
 });
 
 app.get('/api/emoji/:id', async (req, res) => {
-  const id = req.params.id;
-  if (!/^\\d{5,30}$/.test(id)) return res.status(400).end();
-
   try {
-    const stickers = await bot.telegram.getCustomEmojiStickers([id]);
-    const sticker = stickers?.[0];
-    if (!sticker) return res.status(404).end();
+    const id = String(req.params.id || '');
 
-    return sendTelegramFile(res, 'emoji:' + id, sticker.file_id);
-  } catch {
-    return res.status(404).end();
+    if (!/^\d{5,30}$/.test(id)) {
+      return res.status(400).end();
+    }
+
+    const stickers = await bot.telegram.getCustomEmojiStickers([id]);
+    const sticker = stickers && stickers[0];
+
+    if (!sticker) {
+      return res.status(404).end();
+    }
+
+    // Frontend emoji turini bilishi uchun
+    if (req.query.meta === '1') {
+      return res.json({
+        type: sticker.is_animated
+          ? 'tgs'
+          : sticker.is_video
+            ? 'video'
+            : 'image'
+      });
+    }
+
+    const fileUrl = await bot.telegram.getFileLink(sticker.file_id);
+    const response = await fetch(fileUrl.href || fileUrl);
+
+    if (!response.ok) {
+      return res.status(502).end();
+    }
+
+    let buffer = Buffer.from(await response.arrayBuffer());
+
+    if (sticker.is_animated) {
+      try {
+        buffer = zlib.gunzipSync(buffer);
+      } catch (e) {
+        // Fayl allaqachon ochilgan bo‘lsa, o‘z holicha qoladi
+      }
+      res.setHeader('Content-Type', 'application/json');
+    } else if (sticker.is_video) {
+      res.setHeader('Content-Type', 'video/webm');
+    } else {
+      res.setHeader('Content-Type', 'image/webp');
+    }
+
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    return res.send(buffer);
+  } catch (error) {
+    console.error('Custom emoji xatosi:', error.message);
+    return res.status(500).end();
   }
-});
+});;
 
 // Admin API: faqat ADMIN_ID egasi foydalanadi
 function verifyAdminRequest(req) {
@@ -573,7 +615,7 @@ app.get('/api/contest', (req, res) => {
     me: {
       id: meUser.id,
       name: meUser.name,
-      photo: null,
+      photo: '/api/avatar/' + encodeURIComponent(String(myId)),
       score: getScore(myId),
       rank: myPosition + 1,
       isAdmin: isAdmin(myId),

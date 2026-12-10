@@ -456,28 +456,29 @@ app.get('/', (req, res) => {
 // ================= SERVER VA BOT =================
 
 async function start() {
+  // Avval Web App serverini ishga tushiramiz
+  const server = app.listen(PORT, '0.0.0.0', () => {
+    console.log('================================');
+    console.log('🌐 WEB APP ISHGA TUSHDI');
+    console.log('🌐 PORT: ' + PORT);
+    console.log('================================');
+  });
+
+  server.on('error', (error) => {
+    console.error('❌ WEB SERVER XATOSI:', error.message);
+  });
+
+  // Botni Web App serveridan mustaqil ishga tushiramiz
   try {
     bot.botInfo = await bot.telegram.getMe();
-
     await bot.launch();
 
-    app.listen(PORT, '0.0.0.0', () => {
-      console.log('================================');
-      console.log('🤖 BOT ISHGA TUSHDI');
-      console.log(`👤 @${bot.botInfo.username}`);
-      console.log(`🌐 PORT: ${PORT}`);
-      console.log(`📢 CHANNEL: ${CHANNEL}`);
-      console.log('================================');
-    });
-
+    console.log('🤖 BOT ISHGA TUSHDI');
+    console.log('👤 @' + bot.botInfo.username);
+    console.log('📢 CHANNEL: ' + CHANNEL);
   } catch (error) {
-    console.error('❌ Ishga tushirish xatosi:', error.message);
-    process.exit(1);
+    console.error('❌ BOT XATOSI:', error.message);
   }
 }
 
 start();
-
-process.once('SIGINT', () => bot.stop('SIGINT'));
-process.once('SIGTERM', () => bot.stop('SIGTERM'));
-

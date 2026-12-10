@@ -208,12 +208,32 @@ $('fab').onclick = invite;
 document.querySelectorAll('.nav button[data-t]').forEach(b => b.onclick = () => toast(b.dataset.t + ': tez orada'));
 
 async function load(){
-  try{
-    const r = await fetch(API_URL, {headers:{'X-Init-Data': tg ? tg.initData : ''}});
-    if(!r.ok) throw 0;
+  try {
+    const r = await fetch(API_URL, {
+      headers: {
+        'X-Init-Data': tg ? tg.initData : ''
+      }
+    });
+
+    if (!r.ok) {
+      let body = {};
+      try { body = await r.json(); } catch {}
+      throw new Error(body.error || 'Server xatosi: ' + r.status);
+    }
+
     data = await r.json();
-  }catch(e){ if(!data) data = DEMO; } // production'da DEMO o'rniga xato xabarini ko'rsating
-  render();
+    render();
+
+  } catch (e) {
+    data = null;
+    $('top').textContent = 'Haqiqiy ma’lumot yuklanmadi';
+    $('podium').innerHTML = '';
+    $('board').innerHTML =
+      '<div class="empty">' +
+      esc(e.message || 'Server bilan aloqa yo‘q') +
+      '<br><br>Botga /start yuborib, konkursga qo‘shiling.</div>';
+    $('me').hidden = true;
+  }
 }
 load();
 document.addEventListener('visibilitychange', () => { if(!document.hidden) load(); });

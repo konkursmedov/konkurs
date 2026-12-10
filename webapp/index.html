@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Giveaway</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--ink:#f4f1ff;--muted:#a79fcf;--card:#1d1740;--line:rgba(255,255,255,.1);--gold:#ffc93c;--vio:#8c6bff}
+*{box-sizing:border-box}
+html{background:#120d2b}
+body{margin:0;color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100dvh;
+  background:radial-gradient(800px 420px at 50% -8%,#4a24b8 0%,transparent 60%),#120d2b;
+  padding:max(12px,env(safe-area-inset-top)) 14px 200px;overflow-x:hidden}
+.wrap{max-width:520px;margin:0 auto}
+.top{text-align:center;color:var(--muted);font-size:13px;margin-bottom:6px}
+.top b{color:var(--ink);font-variant-numeric:tabular-nums}
+
+/* podium */
+.podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:8px;align-items:end;margin-top:30px}
+.pc{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+.pc .av{position:relative;width:84px;height:84px;border-radius:50%;padding:3px}
+.pc.p1 .av{width:104px;height:104px;padding:4px}
+.pc .av .ava{width:100%;height:100%;font-size:30px}
+.p1 .av{background:var(--gold)}.p2 .av{background:#c9d3e0}.p3 .av{background:#e39a5a}
+.badge{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:14px;color:#1a1200;border:2px solid #120d2b}
+.p1 .badge{background:var(--gold)}.p2 .badge{background:#c9d3e0}.p3 .badge{background:#e39a5a}
+.crown{position:absolute;left:50%;top:-24px;transform:translateX(-50%);width:36px;height:28px}
+.pn{margin-top:16px;font-weight:700;font-size:15px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ps{color:var(--muted);font-size:13px;margin-bottom:8px}
+.pp{width:100%;border-radius:16px 16px 0 0;padding:12px 6px;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:700;font-size:14px;line-height:1.2;border:1px solid var(--line);border-bottom:0}
+.p1 .pp{min-height:128px;background:linear-gradient(180deg,rgba(255,201,60,.22),rgba(255,201,60,.03));border-color:rgba(255,201,60,.35);align-items:flex-start;padding-top:16px}
+.p2 .pp{min-height:92px;background:linear-gradient(180deg,rgba(201,211,224,.16),transparent)}
+.p3 .pp{min-height:70px;background:linear-gradient(180deg,rgba(227,154,90,.18),transparent)}
+.pp svg{width:22px;height:22px;flex:none}
+
+/* list */
+.list{background:var(--card);border-radius:24px 24px 0 0;margin-top:0;padding:4px 0;min-height:200px}
+.row{display:flex;align-items:center;gap:12px;padding:11px 16px}
+.row+.row{border-top:1px solid var(--line);margin-left:70px;padding-left:0}
+.rk{width:24px;flex:none;text-align:center;color:var(--muted);font-weight:700;margin-right:-6px}
+.row+.row .rk{display:none}
+.row .rk{display:block}
+.ava{width:48px;height:48px;border-radius:50%;flex:none;overflow:hidden;display:grid;place-items:center;font-weight:800;color:#fff}
+.ava img{width:100%;height:100%;object-fit:cover;display:block}
+.who{flex:1;min-width:0}
+.nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gf{display:flex;align-items:center;gap:6px;color:var(--gold);font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gf svg{width:16px;height:16px;flex:none}
+.pts{background:rgba(255,201,60,.16);color:#ffd766;font-weight:800;padding:5px 14px;border-radius:99px;font-variant-numeric:tabular-nums}
+.row.mine{background:rgba(140,107,255,.18)}
+.empty{padding:28px 16px;text-align:center;color:var(--muted)}
+
+/* bottom */
+.dock{position:fixed;left:0;right:0;bottom:0;padding:0 12px max(12px,env(safe-area-inset-bottom));pointer-events:none}
+.dock>*{pointer-events:auto;max-width:520px;margin-left:auto;margin-right:auto}
+.me{display:flex;align-items:center;gap:12px;background:#241c52;border:1px solid var(--line);border-radius:24px;padding:12px 14px;box-shadow:0 -6px 24px rgba(0,0,0,.35)}
+.me .rk{width:26px;margin:0;display:block}
+.me .ava{width:44px;height:44px}
+.me .mn{font-weight:700}
+.me .ms{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.tk{background:var(--vio);color:#fff;font-weight:700;padding:12px 18px;border-radius:99px;flex:none}
+.tk:active,.fab:active{transform:scale(.96)}
+.navrow{display:flex;gap:10px;align-items:center;margin-top:10px}
+.nav{flex:1;display:flex;justify-content:space-around;background:#1b1540;border:1px solid var(--line);border-radius:99px;padding:6px}
+.nav button{background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--muted);padding:6px 12px;border-radius:99px;flex:1}
+.nav button.on{background:rgba(140,107,255,.28);color:#c9b8ff}
+.nav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fab{width:60px;height:60px;border-radius:50%;background:var(--vio);display:grid;place-items:center;flex:none;box-shadow:0 6px 20px rgba(140,107,255,.5)}
+.fab svg{width:28px;height:28px;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.toast{position:fixed;left:50%;bottom:190px;transform:translateX(-50%);background:#fff;color:#1b1240;padding:9px 16px;border-radius:12px;font-weight:700;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe45e"/><stop offset=".55" stop-color="#ffb21e"/><stop offset="1" stop-color="#f27d00"/></linearGradient>
+  <linearGradient id="prem" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9ad0ff"/><stop offset=".5" stop-color="#8c6bff"/><stop offset="1" stop-color="#ff7ad9"/></linearGradient>
+  <symbol id="tgstar" viewBox="0 0 24 24"><path d="M12 2.2 14.9 8.6 21.9 9.3 16.6 14 18.2 20.9 12 17.3 5.8 20.9 7.4 14 2.1 9.3 9.1 8.6Z" stroke-linejoin="round" stroke-width="1.4" fill="url(#sg)" stroke="#d66a00"/><path d="M12 3.6 14.1 8.9 9.6 9.2Z" fill="#fff" opacity=".6"/></symbol>
+  <symbol id="tgprem" viewBox="0 0 24 24"><path d="M12 2.2 14.9 8.6 21.9 9.3 16.6 14 18.2 20.9 12 17.3 5.8 20.9 7.4 14 2.1 9.3 9.1 8.6Z" stroke-linejoin="round" stroke-width="1.4" fill="url(#prem)" stroke="#5b3bd0"/><path d="M12 3.6 14.1 8.9 9.6 9.2Z" fill="#fff" opacity=".6"/></symbol>
+  <symbol id="gift" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8C10 8 7.5 7 8 5.5S11 5 12 8c1-3 3.5-3.5 4-2.5S14 8 12 8Z"/></g></symbol>
+</defs></svg>
+
+<div class="wrap">
+  <div class="top" id="top"></div>
+  <div class="podium" id="podium"></div>
+  <div class="list" id="board"></div>
+</div>
+
+<div class="dock">
+  <div class="me" id="me" hidden>
+    <span class="rk" id="myRank">–</span>
+    <span class="ava" id="myAva"></span>
+    <div style="flex:1;min-width:0"><div class="mn">Siz</div><div class="ms" id="myScore"></div></div>
+    <button class="tk" id="share">+ Taklif</button>
+  </div>
+  <div class="navrow">
+    <nav class="nav">
+      <button data-t="Asosiy"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z"/></svg>Asosiy</button>
+      <button class="on"><svg viewBox="0 0 24 24"><path d="M8 4h8v6a4 4 0 0 1-8 0ZM8 6H4q0 5 4 5.5M16 6h4q0 5-4 5.5M12 14v4M8 21h8"/></svg>Reyting</button>
+      <button data-t="Do'stlar"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3-6 6.5-6s6 2 6.5 6M16 4.5a3.5 3.5 0 0 1 0 7M18 14.2c2 .7 3.2 2.600 3.500 5.800"/></svg>Do'stlar</button>
+      <button data-t="Profil"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.7-4.500 4-7 8-7s7.300 2.500 8 7"/></svg>Profil</button>
+    </nav>
+    <button class="fab" id="fab" aria-label="Do'st taklif qilish"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c.6-4.500 3.500-7 7-7s6.400 2.500 7 7M19 8v6M16 11h6"/></svg></button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const tg = window.Telegram && Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); try{ tg.setHeaderColor('#120d2b'); tg.setBackgroundColor('#120d2b'); }catch(e){} }
+
+// Backend javobi:
+// { prizes:[{type:'stars',amount:100},{type:'premium',label:'1 oy'},...], ends_at (ISO),
+//   leaderboard:[{id,name,score,photo}], me:{id,name,photo,score,rank,link} }
+const API_URL = '/api/contest';
+const DEMO = {
+  prizes: [{type:'stars',amount:100},{type:'premium',label:'1 oy'},{type:'stars',amount:50},{type:'stars',amount:25},{type:'stars',amount:25},{type:'stars',amount:10},{type:'stars',amount:10},{type:'stars',amount:10},{type:'stars',amount:10},{type:'stars',amount:10}],
+  ends_at: new Date(Date.now() + 3*86400000 + 5*3600000).toISOString(),
+  leaderboard: [
+    {id:1,name:'Azizbek',score:48},{id:2,name:'Madina',score:41},{id:3,name:'Jasur',score:37},
+    {id:4,name:'Dilnoza',score:29},{id:5,name:'Sardor',score:22},{id:6,name:'Nigora',score:18},
+    {id:7,name:'Bekzod',score:12},{id:8,name:'Shaxzoda',score:9},{id:9,name:'Otabek',score:5},{id:10,name:'Laylo',score:3}
+  ],
+  me: {id:4,name:'Dilnoza',score:29,rank:4,link:'https://t.me/your_bot/app?startapp=ref_4'}
+};
+
+let data = null, endMs = 0, timerOn = false;
+const $ = id => document.getElementById(id);
+const toast = t => { const e=$('toast'); e.textContent=t; e.classList.add('on'); setTimeout(()=>e.classList.remove('on'),1600); };
+const esc = t => String(t==null?'':t).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm = p => {
+  if (!p) return null;
+  if (typeof p === 'string') return /premium/i.test(p) ? {type:'premium',label:p.replace(/telegram|premium|[()]/gi,'').trim()} : {type:'stars',amount:parseInt(p)||0};
+  return p;
+};
+const plain = p => !p ? '' : p.type==='premium' ? 'Telegram Premium'+(p.label?' '+p.label:'') : p.amount+' Stars';
+const icon = p => p && p.type==='premium' ? '<svg><use href="#tgprem"/></svg>' : '<svg><use href="#tgstar"/></svg>';
+const crown = '<svg class="crown" viewBox="0 0 36 28"><path d="M3 24 1 6l9 8 8-12 8 12 9-8-2 18Z" fill="#ffc93c" stroke="#d98f00" stroke-width="1.500" stroke-linejoin="round"/></svg>';
+
+function avatar(el, u){
+  const initials = () => { el.textContent = (u.name||'?').trim().charAt(0).toUpperCase(); el.style.background = `linear-gradient(135deg,hsl(${(u.id*57)%360} 65% 52%),hsl(${(u.id*57+50)%360} 65% 38%))`; };
+  if (!u.photo) return initials();
+  const img = new Image(); img.alt=''; img.loading='lazy';
+  img.onerror = () => { el.textContent=''; initials(); };
+  img.src = u.photo; el.appendChild(img);
+}
+
+function render(){
+  const P = (data.prizes || []).map(norm), L = data.leaderboard || [];
+  endMs = new Date(data.ends_at).getTime();
+  const myId = data.me && data.me.id;
+
+  // Podium: 2 - 1 - 3
+  $('podium').innerHTML = '';
+  [1,0,2].forEach(i => {
+    const u = L[i], c = document.createElement('div');
+    c.className = 'pc p'+(i+1);
+    if (!u){ $('podium').appendChild(c); return; }
+    c.innerHTML = `<div class="av">${i===0?crown:''}<div class="ava"></div><span class="badge">${i+1}</span></div>
+      <div class="pn"></div><div class="ps">${Number(u.score)||0} ta do'st</div>
+      <div class="pp">${P[i]?icon(P[i])+'<span>'+esc(plain(P[i]))+'</span>':''}</div>`;
+    c.querySelector('.pn').textContent = u.name;
+    avatar(c.querySelector('.ava'), u);
+    $('podium').appendChild(c);
+  });
+
+  // List from 4th
+  const rest = L.slice(3);
+  $('board').innerHTML = L.length ? '' : '<div class="empty">Hali qatnashchilar yo\'q. Birinchi bo\'ling!</div>';
+  rest.forEach((u,k) => {
+    const i = k+3, r = document.createElement('div');
+    r.className = 'row' + (u.id===myId ? ' mine' : '');
+    r.innerHTML = `<span class="rk">${i+1}</span><span class="ava"></span><div class="who"><div class="nm"></div>${P[i]?`<div class="gf"><svg><use href="#gift"/></svg>${esc(plain(P[i]))}</div>`:''}</div><span class="pts">${Number(u.score)||0}</span>`;
+    r.querySelector('.nm').textContent = u.name;
+    avatar(r.querySelector('.ava'), u);
+    $('board').appendChild(r);
+  });
+
+  if (data.me){
+    $('me').hidden = false;
+    $('myRank').textContent = data.me.rank ? data.me.rank : '–';
+    $('myScore').textContent = data.me.score ? data.me.score + " ta do'st" : "Hali do'st yo'q — taklif qiling";
+    $('myAva').textContent = ''; avatar($('myAva'), {id:data.me.id, name:data.me.name||'Siz', photo:data.me.photo});
+  }
+  tick();
+  if(!timerOn){ timerOn = true; setInterval(tick, 1000); }
+}
+
+function tick(){
+  const left = Math.max(0, endMs - Date.now()), s = Math.floor(left/1000);
+  $('top').innerHTML = isNaN(left) ? '' : left
+    ? `Tugashiga: <b>${Math.floor(s/86400)}k ${String(Math.floor(s%86400/3600)).padStart(2,'0')}:${String(Math.floor(s%3600/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}</b>`
+    : 'Konkurs yakunlandi';
+}
+
+function invite(){
+  if (!data || !data.me) return;
+  const p = norm((data.prizes||[])[0]);
+  const url = 'https://t.me/share/url?url=' + encodeURIComponent(data.me.link) + '&text=' + encodeURIComponent("Giveaway'da qatnashing! Bosh sovrin: " + plain(p));
+  tg ? tg.openTelegramLink(url) : window.open(url, '_blank');
+}
+$('share').onclick = invite;
+$('fab').onclick = invite;
+document.querySelectorAll('.nav button[data-t]').forEach(b => b.onclick = () => toast(b.dataset.t + ': tez orada'));
+
+async function load(){
+  try{
+    const r = await fetch(API_URL, {headers:{'X-Init-Data': tg ? tg.initData : ''}});
+    if(!r.ok) throw 0;
+    data = await r.json();
+  }catch(e){ if(!data) data = DEMO; } // production'da DEMO o'rniga xato xabarini ko'rsating
+  render();
+}
+load();
+document.addEventListener('visibilitychange', () => { if(!document.hidden) load(); });
+</script>
+</body>
+</html>
+

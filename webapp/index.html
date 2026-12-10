@@ -1,243 +1,386 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Giveaway</title>
+<title>Konkurs | UZ</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{--ink:#f4f1ff;--muted:#a79fcf;--card:#1d1740;--line:rgba(255,255,255,.1);--gold:#ffc93c;--vio:#8c6bff}
+:root {
+  --bg:#100d20;
+  --card:#1c1830;
+  --card2:#25203d;
+  --text:#fff;
+  --muted:#9c96b5;
+  --purple:#9472ff;
+  --line:rgba(255,255,255,.08);
+}
 *{box-sizing:border-box}
-html{background:#120d2b}
-body{margin:0;color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100dvh;
-  background:radial-gradient(800px 420px at 50% -8%,#4a24b8 0%,transparent 60%),#120d2b;
-  padding:max(12px,env(safe-area-inset-top)) 14px 200px;overflow-x:hidden}
-.wrap{max-width:520px;margin:0 auto}
-.top{text-align:center;color:var(--muted);font-size:13px;margin-bottom:6px}
-.top b{color:var(--ink);font-variant-numeric:tabular-nums}
-
-/* podium */
-.podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:8px;align-items:end;margin-top:30px}
-.pc{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
-.pc .av{position:relative;width:84px;height:84px;border-radius:50%;padding:3px}
-.pc.p1 .av{width:104px;height:104px;padding:4px}
-.pc .av .ava{width:100%;height:100%;font-size:30px}
-.p1 .av{background:var(--gold)}.p2 .av{background:#c9d3e0}.p3 .av{background:#e39a5a}
-.badge{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:14px;color:#1a1200;border:2px solid #120d2b}
-.p1 .badge{background:var(--gold)}.p2 .badge{background:#c9d3e0}.p3 .badge{background:#e39a5a}
-.crown{position:absolute;left:50%;top:-24px;transform:translateX(-50%);width:36px;height:28px}
-.pn{margin-top:16px;font-weight:700;font-size:15px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ps{color:var(--muted);font-size:13px;margin-bottom:8px}
-.pp{width:100%;border-radius:16px 16px 0 0;padding:12px 6px;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:700;font-size:14px;line-height:1.2;border:1px solid var(--line);border-bottom:0}
-.p1 .pp{min-height:128px;background:linear-gradient(180deg,rgba(255,201,60,.22),rgba(255,201,60,.03));border-color:rgba(255,201,60,.35);align-items:flex-start;padding-top:16px}
-.p2 .pp{min-height:92px;background:linear-gradient(180deg,rgba(201,211,224,.16),transparent)}
-.p3 .pp{min-height:70px;background:linear-gradient(180deg,rgba(227,154,90,.18),transparent)}
-.pp svg{width:22px;height:22px;flex:none}
-
-/* list */
-.list{background:var(--card);border-radius:24px 24px 0 0;margin-top:0;padding:4px 0;min-height:200px}
-.row{display:flex;align-items:center;gap:12px;padding:11px 16px}
-.row+.row{border-top:1px solid var(--line);margin-left:70px;padding-left:0}
-.rk{width:24px;flex:none;text-align:center;color:var(--muted);font-weight:700;margin-right:-6px}
-.row+.row .rk{display:none}
-.row .rk{display:block}
-.ava{width:48px;height:48px;border-radius:50%;flex:none;overflow:hidden;display:grid;place-items:center;font-weight:800;color:#fff}
-.ava img{width:100%;height:100%;object-fit:cover;display:block}
-.who{flex:1;min-width:0}
-.nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gf{display:flex;align-items:center;gap:6px;color:var(--gold);font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.gf svg{width:16px;height:16px;flex:none}
-.pts{background:rgba(255,201,60,.16);color:#ffd766;font-weight:800;padding:5px 14px;border-radius:99px;font-variant-numeric:tabular-nums}
-.row.mine{background:rgba(140,107,255,.18)}
-.empty{padding:28px 16px;text-align:center;color:var(--muted)}
-
-/* bottom */
-.dock{position:fixed;left:0;right:0;bottom:0;padding:0 12px max(12px,env(safe-area-inset-bottom));pointer-events:none}
-.dock>*{pointer-events:auto;max-width:520px;margin-left:auto;margin-right:auto}
-.me{display:flex;align-items:center;gap:12px;background:#241c52;border:1px solid var(--line);border-radius:24px;padding:12px 14px;box-shadow:0 -6px 24px rgba(0,0,0,.35)}
-.me .rk{width:26px;margin:0;display:block}
-.me .ava{width:44px;height:44px}
-.me .mn{font-weight:700}
-.me .ms{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-button{font:inherit;cursor:pointer;border:0;color:inherit}
-button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.tk{background:var(--vio);color:#fff;font-weight:700;padding:12px 18px;border-radius:99px;flex:none}
-.tk:active,.fab:active{transform:scale(.96)}
-.navrow{display:flex;gap:10px;align-items:center;margin-top:10px}
-.nav{flex:1;display:flex;justify-content:space-around;background:#1b1540;border:1px solid var(--line);border-radius:99px;padding:6px}
-.nav button{background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--muted);padding:6px 12px;border-radius:99px;flex:1}
-.nav button.on{background:rgba(140,107,255,.28);color:#c9b8ff}
-.nav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.fab{width:60px;height:60px;border-radius:50%;background:var(--vio);display:grid;place-items:center;flex:none;box-shadow:0 6px 20px rgba(140,107,255,.5)}
-.fab svg{width:28px;height:28px;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.toast{position:fixed;left:50%;bottom:190px;transform:translateX(-50%);background:#fff;color:#1b1240;padding:9px 16px;border-radius:12px;font-weight:700;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
-.toast.on{opacity:1}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:system-ui,-apple-system,sans-serif;
+  padding:env(safe-area-inset-top) 16px 105px;
+}
+.wrap{max-width:520px;margin:auto}
+.header{
+  display:flex;justify-content:space-between;
+  align-items:center;padding:18px 2px;
+}
+.logo{font-size:21px;font-weight:900;letter-spacing:.5px}
+.logo span{color:var(--purple)}
+.status{
+  font-size:11px;background:#25203b;
+  color:#bcaaff;padding:7px 12px;border-radius:20px
+}
+.timer{
+  background:linear-gradient(120deg,#33245e,#211a3e);
+  border:1px solid var(--line);
+  border-radius:20px;padding:17px;margin-bottom:18px;
+}
+.timer small{color:#c0b6e7}
+.timer b{display:block;font-size:21px;margin-top:5px}
+.section-title{font-size:19px;font-weight:800;margin:20px 2px 13px}
+.card{
+  background:var(--card);border:1px solid var(--line);
+  border-radius:19px;padding:15px;margin-bottom:12px;
+}
+.user{
+  display:flex;align-items:center;gap:12px;
+  padding:13px 12px;border-bottom:1px solid var(--line);
+}
+.user:last-child{border-bottom:0}
+.rank{
+  width:28px;text-align:center;color:var(--muted);
+  font-weight:800;flex:none
+}
+.avatar{
+  width:43px;height:43px;border-radius:50%;
+  background:linear-gradient(135deg,#9977ff,#5338a8);
+  display:grid;place-items:center;font-weight:800;
+  overflow:hidden;flex:none
+}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.info{flex:1;min-width:0}
+.name{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sub{font-size:12px;color:var(--muted);margin-top:3px}
+.score{
+  background:#30264e;color:#cbbaff;
+  border-radius:12px;padding:7px 11px;
+  font-weight:800;font-size:13px;white-space:nowrap
+}
+.mine{background:rgba(148,114,255,.10)}
+.empty{text-align:center;padding:35px 15px;color:var(--muted)}
+.hidden{display:none!important}
+.friend-card{
+  text-align:center;padding:25px 17px;
+}
+.big-icon{
+  width:75px;height:75px;border-radius:25px;
+  margin:0 auto 17px;background:#33265a;
+  display:grid;place-items:center;font-size:35px
+}
+.friend-card h2{font-size:21px;margin:8px 0}
+.friend-card p{color:var(--muted);font-size:14px;line-height:1.6}
+.linkbox{
+  background:#110e20;border:1px dashed #63518e;
+  border-radius:13px;padding:13px;
+  font-size:12px;word-break:break-all;
+  color:#c9baff;margin:18px 0
+}
+.btn{
+  width:100%;padding:14px;border:0;border-radius:14px;
+  background:var(--purple);color:white;
+  font-size:15px;font-weight:800;margin-top:9px;
+}
+.btn.secondary{background:#30264e;color:#d4c7ff}
+.profile-top{text-align:center;padding:24px 15px}
+.profile-top .avatar{width:82px;height:82px;margin:auto;font-size:28px}
+.profile-top h2{margin:13px 0 4px}
+.profile-top p{color:var(--muted);margin:0;font-size:13px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.stat{
+  background:#28213f;border-radius:15px;padding:17px 10px;text-align:center
+}
+.stat b{display:block;font-size:23px;color:#c7b4ff}
+.stat small{color:var(--muted)}
+.nav{
+  position:fixed;bottom:0;left:0;right:0;
+  padding:10px 14px max(12px,env(safe-area-inset-bottom));
+  background:rgba(16,13,32,.96);
+  border-top:1px solid var(--line);
+  display:flex;justify-content:center;
+  backdrop-filter:blur(15px);
+}
+.nav-inner{
+  width:100%;max-width:520px;display:flex;gap:8px
+}
+.nav button{
+  flex:1;background:none;border:0;color:var(--muted);
+  padding:9px 5px;border-radius:13px;
+  font-size:12px;font-weight:700
+}
+.nav button .ico{display:block;font-size:21px;margin-bottom:3px}
+.nav button.active{background:#30264e;color:#cbbaff}
+.toast{
+  position:fixed;bottom:100px;left:50%;
+  transform:translateX(-50%);
+  background:white;color:#171126;
+  border-radius:12px;padding:10px 17px;
+  font-size:13px;font-weight:700;
+  opacity:0;transition:.2s;pointer-events:none
+}
+.toast.show{opacity:1}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-  <linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe45e"/><stop offset=".55" stop-color="#ffb21e"/><stop offset="1" stop-color="#f27d00"/></linearGradient>
-  <linearGradient id="prem" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9ad0ff"/><stop offset=".5" stop-color="#8c6bff"/><stop offset="1" stop-color="#ff7ad9"/></linearGradient>
-  <symbol id="tgstar" viewBox="0 0 24 24"><path d="M12 2.2 14.9 8.6 21.9 9.3 16.6 14 18.2 20.9 12 17.3 5.8 20.9 7.4 14 2.1 9.3 9.1 8.6Z" stroke-linejoin="round" stroke-width="1.4" fill="url(#sg)" stroke="#d66a00"/><path d="M12 3.6 14.1 8.9 9.6 9.2Z" fill="#fff" opacity=".6"/></symbol>
-  <symbol id="tgprem" viewBox="0 0 24 24"><path d="M12 2.2 14.9 8.6 21.9 9.3 16.6 14 18.2 20.9 12 17.3 5.8 20.9 7.4 14 2.1 9.3 9.1 8.6Z" stroke-linejoin="round" stroke-width="1.4" fill="url(#prem)" stroke="#5b3bd0"/><path d="M12 3.6 14.1 8.9 9.6 9.2Z" fill="#fff" opacity=".6"/></symbol>
-  <symbol id="gift" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8C10 8 7.5 7 8 5.5S11 5 12 8c1-3 3.5-3.5 4-2.5S14 8 12 8Z"/></g></symbol>
-</defs></svg>
-
 <div class="wrap">
-  <div class="top" id="top"></div>
-  <div class="podium" id="podium"></div>
-  <div class="list" id="board"></div>
+
+  <header class="header">
+    <div class="logo">KONKURS <span>| UZ</span></div>
+    <div class="status">● LIVE</div>
+  </header>
+
+  <div class="timer">
+    <small>Konkurs tugash vaqti</small>
+    <b id="timer">Yuklanmoqda...</b>
+  </div>
+
+  <!-- REYTING -->
+  <section id="ratingPage">
+    <div class="section-title">🏆 Ishtirokchilar reytingi</div>
+    <div class="card" id="board">
+      <div class="empty">Reyting yuklanmoqda...</div>
+    </div>
+  </section>
+
+  <!-- DOSTLAR -->
+  <section id="friendsPage" class="hidden">
+    <div class="section-title">👥 Do‘stlar</div>
+    <div class="card friend-card">
+      <div class="big-icon">🎁</div>
+      <h2>Do‘stlaringizni taklif qiling!</h2>
+      <p>Maxsus havolangizni do‘stlaringizga yuboring. Ular konkursga qo‘shilganda reytingingiz oshadi.</p>
+
+      <div class="stats">
+        <div class="stat">
+          <b id="friendCount">0</b>
+          <small>Taklif qilingan do‘stlar</small>
+        </div>
+        <div class="stat">
+          <b id="friendRank">–</b>
+          <small>Reytingdagi o‘rningiz</small>
+        </div>
+      </div>
+
+      <div class="linkbox" id="refLink">Havola yuklanmoqda...</div>
+      <button class="btn" id="inviteBtn">➕ Do‘st qo‘shish</button>
+      <button class="btn secondary" id="copyBtn">Havolani nusxalash</button>
+    </div>
+  </section>
+
+  <!-- PROFIL -->
+  <section id="profilePage" class="hidden">
+    <div class="section-title">👤 Mening profilim</div>
+    <div class="card profile-top">
+      <div class="avatar" id="profileAvatar">?</div>
+      <h2 id="profileName">Yuklanmoqda...</h2>
+      <p>Telegram ishtirokchisi</p>
+
+      <div class="stats">
+        <div class="stat">
+          <b id="profileRank">–</b>
+          <small>Reytingdagi o‘rin</small>
+        </div>
+        <div class="stat">
+          <b id="profileScore">0</b>
+          <small>Taklif qilingan do‘stlar</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
 </div>
 
-<div class="dock">
-  <div class="me" id="me" hidden>
-    <span class="rk" id="myRank">–</span>
-    <span class="ava" id="myAva"></span>
-    <div style="flex:1;min-width:0"><div class="mn">Siz</div><div class="ms" id="myScore"></div></div>
-    <button class="tk" id="share">+ Taklif</button>
+<nav class="nav">
+  <div class="nav-inner">
+    <button class="active" data-page="rating">
+      <span class="ico">🏆</span>Reyting
+    </button>
+    <button data-page="friends">
+      <span class="ico">👥</span>Do‘stlar
+    </button>
+    <button data-page="profile">
+      <span class="ico">👤</span>Profil
+    </button>
   </div>
-  <div class="navrow">
-    <nav class="nav">
-      <button data-t="Asosiy"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z"/></svg>Asosiy</button>
-      <button class="on"><svg viewBox="0 0 24 24"><path d="M8 4h8v6a4 4 0 0 1-8 0ZM8 6H4q0 5 4 5.5M16 6h4q0 5-4 5.5M12 14v4M8 21h8"/></svg>Reyting</button>
-      <button data-t="Do'stlar"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3-6 6.5-6s6 2 6.5 6M16 4.5a3.5 3.5 0 0 1 0 7M18 14.2c2 .7 3.2 2.600 3.500 5.800"/></svg>Do'stlar</button>
-      <button data-t="Profil"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.7-4.500 4-7 8-7s7.300 2.500 8 7"/></svg>Profil</button>
-    </nav>
-    <button class="fab" id="fab" aria-label="Do'st taklif qilish"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c.6-4.500 3.500-7 7-7s6.400 2.500 7 7M19 8v6M16 11h6"/></svg></button>
-  </div>
-</div>
+</nav>
+
 <div class="toast" id="toast"></div>
 
 <script>
-const tg = window.Telegram && Telegram.WebApp;
-if (tg) { tg.ready(); tg.expand(); try{ tg.setHeaderColor('#120d2b'); tg.setBackgroundColor('#120d2b'); }catch(e){} }
+const tg = window.Telegram?.WebApp;
+if(tg){
+  tg.ready();
+  tg.expand();
+  try{
+    tg.setHeaderColor('#100d20');
+    tg.setBackgroundColor('#100d20');
+  }catch(e){}
+}
 
-// Backend javobi:
-// { prizes:[{type:'stars',amount:100},{type:'premium',label:'1 oy'},...], ends_at (ISO),
-//   leaderboard:[{id,name,score,photo}], me:{id,name,photo,score,rank,link} }
 const API_URL = '/api/contest';
-const DEMO = {
-  prizes: [{type:'stars',amount:100},{type:'premium',label:'1 oy'},{type:'stars',amount:50},{type:'stars',amount:25},{type:'stars',amount:25},{type:'stars',amount:10},{type:'stars',amount:10},{type:'stars',amount:10},{type:'stars',amount:10},{type:'stars',amount:10}],
-  ends_at: new Date(Date.now() + 3*86400000 + 5*3600000).toISOString(),
-  leaderboard: [
-    {id:1,name:'Azizbek',score:48},{id:2,name:'Madina',score:41},{id:3,name:'Jasur',score:37},
-    {id:4,name:'Dilnoza',score:29},{id:5,name:'Sardor',score:22},{id:6,name:'Nigora',score:18},
-    {id:7,name:'Bekzod',score:12},{id:8,name:'Shaxzoda',score:9},{id:9,name:'Otabek',score:5},{id:10,name:'Laylo',score:3}
-  ],
-  me: {id:4,name:'Dilnoza',score:29,rank:4,link:'https://t.me/your_bot/app?startapp=ref_4'}
-};
+let data = null;
+let endMs = 0;
 
-let data = null, endMs = 0, timerOn = false;
 const $ = id => document.getElementById(id);
-const toast = t => { const e=$('toast'); e.textContent=t; e.classList.add('on'); setTimeout(()=>e.classList.remove('on'),1600); };
-const esc = t => String(t==null?'':t).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const norm = p => {
-  if (!p) return null;
-  if (typeof p === 'string') return /premium/i.test(p) ? {type:'premium',label:p.replace(/telegram|premium|[()]/gi,'').trim()} : {type:'stars',amount:parseInt(p)||0};
-  return p;
-};
-const plain = p => !p ? '' : p.type==='premium' ? 'Telegram Premium'+(p.label?' '+p.label:'') : p.amount+' Stars';
-const icon = p => p && p.type==='premium' ? '<svg><use href="#tgprem"/></svg>' : '<svg><use href="#tgstar"/></svg>';
-const crown = '<svg class="crown" viewBox="0 0 36 28"><path d="M3 24 1 6l9 8 8-12 8 12 9-8-2 18Z" fill="#ffc93c" stroke="#d98f00" stroke-width="1.500" stroke-linejoin="round"/></svg>';
 
-function avatar(el, u){
-  const initials = () => { el.textContent = (u.name||'?').trim().charAt(0).toUpperCase(); el.style.background = `linear-gradient(135deg,hsl(${(u.id*57)%360} 65% 52%),hsl(${(u.id*57+50)%360} 65% 38%))`; };
-  if (!u.photo) return initials();
-  const img = new Image(); img.alt=''; img.loading='lazy';
-  img.onerror = () => { el.textContent=''; initials(); };
-  img.src = u.photo; el.appendChild(img);
+function esc(value){
+  return String(value ?? '').replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;',
+    '"':'&quot;',"'":'&#39;'
+  })[c]);
+}
+
+function showToast(message){
+  const el = $('toast');
+  el.textContent = message;
+  el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),1800);
+}
+
+function avatarHTML(user){
+  const initial = esc((user.name || '?').trim().charAt(0).toUpperCase());
+  if(user.photo){
+    return `<img src="${esc(user.photo)}" alt="">`;
+  }
+  return initial;
 }
 
 function render(){
-  const P = (data.prizes || []).map(norm), L = data.leaderboard || [];
+  const list = data.leaderboard || [];
+  const me = data.me || {};
+
+  // Oddiy ketma-ket reyting
+  $('board').innerHTML = list.length
+    ? list.map((u,i)=>`
+      <div class="user ${String(u.id)===String(me.id)?'mine':''}">
+        <div class="rank">${i+1}</div>
+        <div class="avatar">${avatarHTML(u)}</div>
+        <div class="info">
+          <div class="name">${esc(u.name || 'Ishtirokchi')}</div>
+          <div class="sub">${String(u.id)===String(me.id)?'Bu siz':'Konkurs ishtirokchisi'}</div>
+        </div>
+        <div class="score">${Number(u.score)||0} ta</div>
+      </div>
+    `).join('')
+    : '<div class="empty">Hozircha qatnashchilar yo‘q.</div>';
+
+  const score = Number(me.score)||0;
+  const rank = me.rank || '–';
+
+  $('friendCount').textContent = score;
+  $('friendRank').textContent = rank;
+  $('profileRank').textContent = rank;
+  $('profileScore').textContent = score;
+  $('profileName').textContent = me.name || 'Ishtirokchi';
+  $('profileAvatar').innerHTML = avatarHTML(me);
+
+  $('refLink').textContent = me.link || 'Havola mavjud emas';
+
   endMs = new Date(data.ends_at).getTime();
-  const myId = data.me && data.me.id;
-
-  // Podium: 2 - 1 - 3
-  $('podium').innerHTML = '';
-  [1,0,2].forEach(i => {
-    const u = L[i], c = document.createElement('div');
-    c.className = 'pc p'+(i+1);
-    if (!u){ $('podium').appendChild(c); return; }
-    c.innerHTML = `<div class="av">${i===0?crown:''}<div class="ava"></div><span class="badge">${i+1}</span></div>
-      <div class="pn"></div><div class="ps">${Number(u.score)||0} ta do'st</div>
-      <div class="pp">${P[i]?icon(P[i])+'<span>'+esc(plain(P[i]))+'</span>':''}</div>`;
-    c.querySelector('.pn').textContent = u.name;
-    avatar(c.querySelector('.ava'), u);
-    $('podium').appendChild(c);
-  });
-
-  // List from 4th
-  const rest = L.slice(3);
-  $('board').innerHTML = L.length ? '' : '<div class="empty">Hali qatnashchilar yo\'q. Birinchi bo\'ling!</div>';
-  rest.forEach((u,k) => {
-    const i = k+3, r = document.createElement('div');
-    r.className = 'row' + (u.id===myId ? ' mine' : '');
-    r.innerHTML = `<span class="rk">${i+1}</span><span class="ava"></span><div class="who"><div class="nm"></div>${P[i]?`<div class="gf"><svg><use href="#gift"/></svg>${esc(plain(P[i]))}</div>`:''}</div><span class="pts">${Number(u.score)||0}</span>`;
-    r.querySelector('.nm').textContent = u.name;
-    avatar(r.querySelector('.ava'), u);
-    $('board').appendChild(r);
-  });
-
-  if (data.me){
-    $('me').hidden = false;
-    $('myRank').textContent = data.me.rank ? data.me.rank : '–';
-    $('myScore').textContent = data.me.score ? data.me.score + " ta do'st" : "Hali do'st yo'q — taklif qiling";
-    $('myAva').textContent = ''; avatar($('myAva'), {id:data.me.id, name:data.me.name||'Siz', photo:data.me.photo});
-  }
-  tick();
-  if(!timerOn){ timerOn = true; setInterval(tick, 1000); }
+  updateTimer();
 }
 
-function tick(){
-  const left = Math.max(0, endMs - Date.now()), s = Math.floor(left/1000);
-  $('top').innerHTML = isNaN(left) ? '' : left
-    ? `Tugashiga: <b>${Math.floor(s/86400)}k ${String(Math.floor(s%86400/3600)).padStart(2,'0')}:${String(Math.floor(s%3600/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}</b>`
+function updateTimer(){
+  if(!endMs || isNaN(endMs)){
+    $('timer').textContent = 'Belgilanmagan';
+    return;
+  }
+
+  const left = Math.max(0,endMs-Date.now());
+  const days = Math.floor(left/86400000);
+  const hours = Math.floor(left%86400000/3600000);
+  const mins = Math.floor(left%3600000/60000);
+  const secs = Math.floor(left%60000/1000);
+
+  $('timer').textContent = left
+    ? `${days} kun ${String(hours).padStart(2,'0')}:${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`
     : 'Konkurs yakunlandi';
 }
 
-function invite(){
-  if (!data || !data.me) return;
-  const p = norm((data.prizes||[])[0]);
-  const url = 'https://t.me/share/url?url=' + encodeURIComponent(data.me.link) + '&text=' + encodeURIComponent("Giveaway'da qatnashing! Bosh sovrin: " + plain(p));
-  tg ? tg.openTelegramLink(url) : window.open(url, '_blank');
-}
-$('share').onclick = invite;
-$('fab').onclick = invite;
-document.querySelectorAll('.nav button[data-t]').forEach(b => b.onclick = () => toast(b.dataset.t + ': tez orada'));
-
 async function load(){
-  try {
-    const r = await fetch(API_URL, {
-      headers: {
-        'X-Init-Data': tg ? tg.initData : ''
-      }
+  try{
+    const response = await fetch(API_URL,{
+      headers:{'X-Init-Data':tg ? tg.initData : ''}
     });
 
-    if (!r.ok) {
-      let body = {};
-      try { body = await r.json(); } catch {}
-      throw new Error(body.error || 'Server xatosi: ' + r.status);
+    if(!response.ok){
+      throw new Error('Server xatosi: '+response.status);
     }
 
-    data = await r.json();
+    data = await response.json();
     render();
 
-  } catch (e) {
-    data = null;
-    $('top').textContent = 'Haqiqiy ma’lumot yuklanmadi';
-    $('podium').innerHTML = '';
+  }catch(error){
     $('board').innerHTML =
-      '<div class="empty">' +
-      esc(e.message || 'Server bilan aloqa yo‘q') +
-      '<br><br>Botga /start yuborib, konkursga qo‘shiling.</div>';
-    $('me').hidden = true;
+      `<div class="empty">${esc(error.message)}<br><br>Botga /start yuboring.</div>`;
+    $('timer').textContent = 'Ma’lumot yuklanmadi';
   }
 }
+
+function openPage(page){
+  ['rating','friends','profile'].forEach(name=>{
+    $(name+'Page').classList.toggle('hidden',name!==page);
+  });
+
+  document.querySelectorAll('.nav button').forEach(btn=>{
+    btn.classList.toggle('active',btn.dataset.page===page);
+  });
+}
+
+document.querySelectorAll('.nav button').forEach(btn=>{
+  btn.addEventListener('click',()=>openPage(btn.dataset.page));
+});
+
+function invite(){
+  if(!data?.me?.link){
+    showToast('Havola hali tayyor emas');
+    return;
+  }
+
+  const url = 'https://t.me/share/url?url='+
+    encodeURIComponent(data.me.link)+
+    '&text='+encodeURIComponent('Konkursga qo‘shiling!');
+
+  if(tg) tg.openTelegramLink(url);
+  else window.open(url,'_blank');
+}
+
+async function copyLink(){
+  const link = data?.me?.link;
+  if(!link){
+    showToast('Havola mavjud emas');
+    return;
+  }
+
+  try{
+    await navigator.clipboard.writeText(link);
+    showToast('Havola nusxalandi!');
+  }catch(e){
+    showToast('Nusxalash imkoni bo‘lmadi');
+  }
+}
+
+$('inviteBtn').onclick = invite;
+$('copyBtn').onclick = copyLink;
+
 load();
-document.addEventListener('visibilitychange', () => { if(!document.hidden) load(); });
+setInterval(updateTimer,1000);
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden) load();
+});
 </script>
 </body>
 </html>
-

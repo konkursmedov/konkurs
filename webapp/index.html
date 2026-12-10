@@ -132,6 +132,90 @@ body{
   opacity:0;transition:.2s;pointer-events:none
 }
 .toast.show{opacity:1}
+
+/* YANGI ANIMATSIYALI DIZAYN */
+body {
+  background:
+    radial-gradient(ellipse at 10% 5%,rgba(115,75,220,.22),transparent 35%),
+    radial-gradient(ellipse at 95% 35%,rgba(44,111,210,.13),transparent 35%),
+    #100d20;
+  overflow-x:hidden;
+}
+.wrap{position:relative}
+.header{position:relative;z-index:2}
+.logo{font-size:23px;letter-spacing:1px}
+.logo span{color:#ad91ff}
+.status{border:1px solid rgba(148,114,255,.3)}
+.timer{
+  position:relative;overflow:hidden;
+  padding:20px 15px 15px;
+  border-radius:25px;
+  background:linear-gradient(135deg,#49317f 0%,#29204f 55%,#19152f 100%);
+  border:1px solid rgba(190,165,255,.25);
+  box-shadow:0 15px 45px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.12);
+  margin:8px 0 24px;
+}
+.timer:before{
+  content:"";position:absolute;width:190px;height:190px;
+  right:-75px;top:-105px;border-radius:50%;
+  background:rgba(191,160,255,.15);filter:blur(2px);
+}
+.timer-heading{display:flex;justify-content:space-between;align-items:center;position:relative}
+.timer-heading small{font-size:10px;letter-spacing:2px;color:#c9b8ff;font-weight:800}
+.timer-heading h2{font-size:19px;margin:5px 0 0}
+.timer-live{font-size:10px;color:#a9ffcb;background:rgba(75,220,145,.12);padding:7px 10px;border-radius:20px}
+.countdown{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:22px;position:relative}
+.time-card{text-align:center;transform:rotate(-3deg);animation:cardFloat 3.5s ease-in-out infinite}
+.time-card:nth-child(even){transform:rotate(3deg);animation-delay:.5s}
+.time-card:nth-child(3){animation-delay:1s}
+.time-card:nth-child(4){animation-delay:1.5s}
+.time-inner{
+  height:66px;display:grid;place-items:center;
+  border-radius:14px;
+  background:linear-gradient(145deg,#fff,#dcd2ff 55%,#a997e6);
+  box-shadow:0 7px 0 #7560b8,0 12px 18px rgba(0,0,0,.25);
+  border:1px solid rgba(255,255,255,.7);
+  position:relative;overflow:hidden;
+}
+.time-inner:after{
+  content:"";position:absolute;left:0;right:0;top:50%;
+  border-top:1px solid rgba(75,53,130,.18);
+}
+.time-inner b{font-size:29px;color:#302052;font-weight:950;text-shadow:0 1px white}
+.time-card small{display:block;font-size:9px;letter-spacing:1px;color:#e0d6ff;font-weight:900;margin-top:13px}
+.time-card.tick .time-inner{animation:flipTick .35s ease}
+.timer-footer{position:relative;text-align:center;color:#c7b9ed;font-size:10px;margin-top:22px}
+.timer-footer span{margin-right:5px}
+@keyframes cardFloat{0%,100%{translate:0 0}50%{translate:0 -5px}}
+@keyframes flipTick{0%{transform:rotateX(0)}50%{transform:rotateX(80deg)}100%{transform:rotateX(0)}}
+
+/* Suzuvchi SVG bezaklar */
+.floaters{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.float-circle{position:absolute;border-radius:50%;border:1px solid rgba(178,145,255,.15);animation:floatAround 12s ease-in-out infinite}
+.float-circle.one{width:85px;height:85px;left:-35px;top:24%}
+.float-circle.two{width:125px;height:125px;right:-65px;top:48%;animation-delay:2s}
+.float-circle.three{width:48px;height:48px;left:12%;bottom:15%;animation-delay:4s}
+.float-icon{position:absolute;width:32px;height:32px;opacity:.45;animation:floatAround 8s ease-in-out infinite}
+.float-icon.star{right:8%;top:19%}
+.float-icon.gift{left:5%;top:58%;animation-delay:2s}
+.float-icon.cup{right:7%;bottom:17%;animation-delay:3s}
+@keyframes floatAround{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-22px) rotate(15deg)}}
+
+.section-title{position:relative;z-index:1}
+.card{position:relative;z-index:1;backdrop-filter:blur(8px)}
+.user{transition:background .2s}
+.user:active{background:rgba(148,114,255,.13)}
+.nav{z-index:5}
+.nav button{transition:.2s}
+.nav button.active{box-shadow:inset 0 0 0 1px rgba(175,145,255,.18)}
+.btn{transition:transform .15s,filter .15s}
+.btn:active{transform:scale(.97);filter:brightness(1.15)}
+@media(max-width:360px){
+  .countdown{gap:6px}
+  .time-inner{height:58px}
+  .time-inner b{font-size:25px}
+}
+
 </style>
 </head>
 <body>
@@ -141,10 +225,31 @@ body{
     <div class="logo">KONKURS <span>| UZ</span></div>
     <div class="status">● LIVE</div>
   </header>
+  <div class="floaters" aria-hidden="true">
+    <div class="float-circle one"></div>
+    <div class="float-circle two"></div>
+    <div class="float-circle three"></div>
+    <svg class="float-icon star" viewBox="0 0 24 24" fill="#c4a5ff"><path d="m12 2 2.8 6.2L22 11l-7.2 2.8L12 21l-2.8-7.2L2 11l7.2-2.8z"/></svg>
+    <svg class="float-icon gift" viewBox="0 0 24 24" fill="none" stroke="#d9c8ff" stroke-width="1.7"><path d="M3 10h18v11H3zM2 6h20v4H2zM12 6v15M12 6C5 6 5 1 9 2c2 .5 3 4 3 4Zm0 0c7 0 7-5 3-4-2 .5-3 4-3 4Z"/></svg>
+    <svg class="float-icon cup" viewBox="0 0 24 24" fill="none" stroke="#e9caff" stroke-width="1.7"><path d="M7 3h10v5a5 5 0 0 1-10 0V3Zm5 10v6m-5 2h10M7 5H3v3a4 4 0 0 0 4 4m10-7h4v3a4 4 0 0 1-4 4"/></svg>
+  </div>
+
 
   <div class="timer">
-    <small>Konkurs tugash vaqti</small>
-    <b id="timer">Yuklanmoqda...</b>
+    <div class="timer-heading">
+      <div>
+        <small>KATTA KONKURSGACHA</small>
+        <h2>Vaqt tugashiga</h2>
+      </div>
+      <span class="timer-live">● LIVE</span>
+    </div>
+    <div class="countdown">
+      <div class="time-card"><div class="time-inner"><b id="days">00</b></div><small>KUN</small></div>
+      <div class="time-card"><div class="time-inner"><b id="hours">00</b></div><small>SOAT</small></div>
+      <div class="time-card"><div class="time-inner"><b id="minutes">00</b></div><small>DAQIQA</small></div>
+      <div class="time-card"><div class="time-inner"><b id="seconds">00</b></div><small>SONIYA</small></div>
+    </div>
+    <div class="timer-footer"><span>🏆</span> G‘oliblar konkurs yakunida aniqlanadi</div>
   </div>
 
   <!-- REYTING -->
@@ -293,21 +398,36 @@ function render(){
   updateTimer();
 }
 
+
 function updateTimer(){
   if(!endMs || isNaN(endMs)){
-    $('timer').textContent = 'Belgilanmagan';
+    ['days','hours','minutes','seconds'].forEach(id=>$(id).textContent='--');
     return;
   }
 
   const left = Math.max(0,endMs-Date.now());
-  const days = Math.floor(left/86400000);
-  const hours = Math.floor(left%86400000/3600000);
-  const mins = Math.floor(left%3600000/60000);
-  const secs = Math.floor(left%60000/1000);
+  const values = {
+    days: Math.floor(left/86400000),
+    hours: Math.floor(left%86400000/3600000),
+    minutes: Math.floor(left%3600000/60000),
+    seconds: Math.floor(left%60000/1000)
+  };
 
-  $('timer').textContent = left
-    ? `${days} kun ${String(hours).padStart(2,'0')}:${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`
-    : 'Konkurs yakunlandi';
+  Object.entries(values).forEach(([id,value])=>{
+    const el = $(id);
+    const next = id === 'days' ? String(value) : String(value).padStart(2,'0');
+    if(el.textContent !== next){
+      el.textContent = next;
+      const card = el.closest('.time-card');
+      card.classList.remove('tick');
+      void card.offsetWidth;
+      card.classList.add('tick');
+    }
+  });
+
+  if(left===0){
+    document.querySelector('.timer-heading h2').textContent='Konkurs yakunlandi';
+  }
 }
 
 async function load(){

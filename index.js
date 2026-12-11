@@ -310,25 +310,34 @@ function contestKeyboard() {
   ]);
 }
 
+const SUB_TEXT_EMOJI = '5258476306152038031';
+const CHECK_EMOJI = '5260341314095947411';
+
+function subscriptionMarkup(withEmoji) {
+  const join = { text: 'Obuna bo‘lish', url: getChannelLink() };
+  const check = { text: 'Tekshirish', callback_data: 'check_sub' };
+  if (withEmoji) check.icon_custom_emoji_id = CHECK_EMOJI;
+  return { inline_keyboard: [[join], [check]] };
+}
+
 async function showSubscription(ctx, edit = false) {
-  const text =
-    '🏆 KONKURSDA QATNASHISH\n\n' +
-    'Konkursda ishtirok etish uchun kanalimizga obuna bo‘ling.\n\n' +
-    '1. Kanalga obuna bo‘ling.\n' +
-    '2. Obunani tekshirish tugmasini bosing.\n' +
-    '3. Konkurs Web App sahifasiga kiring.';
+  const body = "Kechirasiz, botdan foydalanish uchun kanallarga obuna bo'ling !";
+  const rich = '<tg-emoji emoji-id="' + SUB_TEXT_EMOJI + '">⚠️</tg-emoji> ' + body;
+  const attempts = [
+    { text: rich, extra: { parse_mode: 'HTML', reply_markup: subscriptionMarkup(true) } },
+    { text: body, extra: { reply_markup: subscriptionMarkup(false) } }
+  ];
 
-  if (edit) {
-    return ctx.editMessageText(
-      text,
-      subscriptionKeyboard()
-    ).catch(() => {});
+  for (const a of attempts) {
+    try {
+      return edit
+        ? await ctx.editMessageText(a.text, a.extra)
+        : await ctx.reply(a.text, a.extra);
+    } catch (e) {
+      if (String(e.message).includes('not modified')) return;
+      console.error('Obuna xabari xatosi:', e.message);
+    }
   }
-
-  return ctx.reply(
-    text,
-    subscriptionKeyboard()
-  );
 }
 
 async function showContest(ctx, edit = false, returning = false) {

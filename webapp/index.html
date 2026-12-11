@@ -238,9 +238,77 @@ body{
 .friend-status.pending{color:#ffd477;background:#493719}
 .friend-status.left{color:#ff9999;background:#482525}
 
+
+/* ===== PATCH 2: SVG ikonlar ===== */
+.ic{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em;flex:none;display:inline-block}
+.ic-trophy,.ic-flag,.ic-gift{color:#f2c94c}
+.ic-hourglass{color:#c7b9ed}
+.ic-user,.ic-users{color:#c4a5ff}
+.ic-check{color:#6ee7a2}
+.ic-clock{color:#ffd477}
+.ic-exit{color:#ff9999}
+.ic-gear{color:#f5d36c}
+.ic-trophy{animation:bob 2.6s ease-in-out infinite}
+.ic-hourglass{animation:flip 3.4s ease-in-out infinite}
+.ic-gear{animation:spin 8s linear infinite}
+.ic-check,.ic-clock,.ic-users,.ic-userplus,.ic-plus{animation:pop 2.6s ease-in-out infinite}
+.ic-exit{animation:nudge 1.8s ease-in-out infinite}
+.ic-gift{animation:wiggle 2.4s ease-in-out infinite}
+.ic-flag{animation:wave 1.8s ease-in-out infinite;transform-origin:20% 90%}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-3px) rotate(5deg)}}
+@keyframes flip{0%,60%{transform:rotate(0)}100%{transform:rotate(180deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pop{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+@keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(3px)}}
+@keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
+@keyframes wave{0%,100%{transform:skewX(0)}50%{transform:skewX(-9deg)}}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#70e0a0;margin-right:6px;box-shadow:0 0 8px #70e0a0;animation:blink 1.4s ease-in-out infinite}
+@keyframes blink{50%{opacity:.3}}
+.section-title{display:flex;align-items:center;gap:9px}
+.section-title .ic{width:24px;height:24px}
+.timer-label{display:flex;align-items:center;gap:7px}
+.btn,.admin-button{display:flex;align-items:center;justify-content:center;gap:8px}
+.referral-stats .stat small{display:flex;align-items:center;justify-content:center;gap:4px}
+.nav button .ico{display:flex;justify-content:center;margin-bottom:3px}
+.nav button .ic{width:24px;height:24px;color:#929298;animation:none;transition:.2s}
+.nav button.active .ic{color:#cbbaff;animation:bob 2s ease-in-out infinite}
+.nav button.active .ic-trophy{color:#f2c94c}
+.prize-line .ic{width:19px;height:19px}
+@media (prefers-reduced-motion:reduce){.ic,.dot{animation:none!important}}
+
+/* ===== PATCH 3: profil ===== */
+.profile-top{padding:0 15px 22px;overflow:hidden;text-align:center}
+.p-banner{height:100px;margin:0 -15px;position:relative;overflow:hidden;background:linear-gradient(135deg,#5b3fd0,#9472ff 50%,#d78bff)}
+.p-banner:before,.p-banner:after{content:"";position:absolute;border-radius:50%;background:#ffffff1f}
+.p-banner:before{width:120px;height:120px;right:-30px;top:-50px}
+.p-banner:after{width:70px;height:70px;left:20px;bottom:-35px}
+.p-ring{position:relative;width:106px;height:106px;margin:-54px auto 0}
+.p-ring:before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(#f2c94c,#9472ff,#6ee7a2,#f2c94c);animation:spin 6s linear infinite}
+.profile-top .p-ring .avatar{position:absolute;inset:4px;width:auto;height:auto;margin:0;font-size:32px;border:4px solid #1d1d20}
+.profile-top h2{margin:14px 0 8px;font-size:22px}
+.p-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:20px;background:#2b2342;color:#c9baff;font-size:12px;font-weight:700}
+.p-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.p-stat{background:linear-gradient(160deg,#2b2347,#211b36);border:1px solid #ffffff12;border-radius:18px;padding:15px 8px}
+.p-ico{width:42px;height:42px;margin:0 auto 9px;border-radius:14px;display:grid;place-items:center}
+.p-ico .ic{width:23px;height:23px}
+.p-ico.gold{background:#f2c94c1f}
+.p-ico.green{background:#6ee7a21f}
+.p-stat b{display:block;font-size:27px}
+.p-stat small{color:var(--muted);font-size:11px}
+.admin-button{margin-top:16px}
+.referral-stats .stat{border:1px solid #ffffff10;background:linear-gradient(160deg,#2b2347,#211b36)}
+.linkbox{background:linear-gradient(135deg,#150f2b,#110e20);border:1px dashed #7a64b8;font-family:ui-monospace,monospace}
+.friend-status{display:inline-flex;align-items:center;gap:4px}
+.friend-status .ic{width:13px;height:13px;animation:none}
+.rank{width:32px}
+.rank .ic{width:30px;height:30px}
+.m1{color:#f2c94c;animation:bob 2.6s ease-in-out infinite}
+.m2{color:#d5d9e2}
+.m3{color:#e39a6e}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17.5 14.2c2.7.3 4.5 2 4.5 4.8"/></symbol><symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9"/></symbol><symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 3 3 5-6"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol id="i-exit" viewBox="0 0 24 24"><path d="M10 3H5a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h5M16 8l4 4-4 4M20 12H9"/></symbol><symbol id="i-userplus" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6M19 8v6M16 11h6"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l4 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></symbol><symbol id="i-gift" viewBox="0 0 24 24"><path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14"/><path d="M12 7C9 7 8 3.5 10 3.5S12 7 12 7ZM12 7c3 0 4-3.5 2-3.5S12 7 12 7Z"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-medal" viewBox="0 0 24 24"><path d="M8 3l4 7 4-7"/><circle cx="12" cy="15" r="6" fill="currentColor" fill-opacity=".25"/><path d="m12 12.2.9 1.9 2.1.3-1.5 1.5.4 2.1-1.9-1-1.9 1 .4-2.1L9 14.4l2.1-.3Z" fill="currentColor"/></symbol></svg>
 
 <div class="floaters" aria-hidden="true">
   <svg class="float" viewBox="0 0 48 48" fill="none">
@@ -261,22 +329,22 @@ body{
 <div class="wrap">
   <header class="header">
     <div class="logo">KONKURS <span>| UZ</span></div>
-    <div class="live">● LIVE</div>
+    <div class="live"><i class="dot"></i>LIVE</div>
   </header>
 
   <div class="timer-card">
-    <div class="timer-label">⏳ KONKURS TUGASHIGA QOLDI</div>
+    <div class="timer-label"><svg class="ic ic-hourglass" viewBox="0 0 24 24"><use href="#i-hourglass"/></svg> KONKURS TUGASHIGA QOLDI</div>
     <div class="timer-grid" id="timerGrid">
       <div class="time-box"><div class="time-number">--</div><small>KUN</small></div>
       <div class="time-box"><div class="time-number">--</div><small>SOAT</small></div>
       <div class="time-box"><div class="time-number">--</div><small>DAQIQA</small></div>
       <div class="time-box"><div class="time-number">--</div><small>SONIYA</small></div>
     </div>
-    <div id="timerFinished" class="timer-finished hidden">🏁 Konkurs yakunlandi</div>
+    <div id="timerFinished" class="timer-finished hidden"><svg class="ic ic-flag" viewBox="0 0 24 24"><use href="#i-flag"/></svg> Konkurs yakunlandi</div>
   </div>
 
   <section id="ratingPage">
-    <div class="section-title">🏆 Ishtirokchilar reytingi</div>
+    <div class="section-title"><svg class="ic ic-trophy" viewBox="0 0 24 24"><use href="#i-trophy"/></svg> Ishtirokchilar reytingi</div>
     <div class="card board" id="board">
       <div class="empty">Reyting yuklanmoqda...</div>
     </div>
@@ -284,42 +352,35 @@ body{
 
   
   <section id="profilePage" class="hidden">
-    <div class="section-title">👤 Mening profilim</div>
+    <div class="section-title"><svg class="ic ic-user" viewBox="0 0 24 24"><use href="#i-user"/></svg> Mening profilim</div>
 
     <div class="card profile-top">
-      <div class="avatar" id="profileAvatar">?</div>
+      <div class="p-banner"></div>
+      <div class="p-ring"><div class="avatar" id="profileAvatar">?</div></div>
       <h2 id="profileName">Yuklanmoqda...</h2>
-      <p>Telegram ishtirokchisi</p>
-
-      <div class="stats">
-        <div class="stat">
-          <b id="profileRank">–</b>
-          <small>Reytingdagi o‘rin</small>
-        </div>
-        <div class="stat">
-          <b id="profileScore">0</b>
-          <small>Tasdiqlangan do‘stlar</small>
-        </div>
+      <div class="p-badge"><svg class="ic ic-user" viewBox="0 0 24 24"><use href="#i-user"/></svg> Telegram ishtirokchisi</div>
+      <div class="p-stats">
+        <div class="p-stat"><div class="p-ico gold"><svg class="ic ic-trophy" viewBox="0 0 24 24"><use href="#i-trophy"/></svg></div><b id="profileRank">–</b><small>Reytingdagi o‘rin</small></div>
+        <div class="p-stat"><div class="p-ico green"><svg class="ic ic-check" viewBox="0 0 24 24"><use href="#i-check"/></svg></div><b id="profileScore">0</b><small>Tasdiqlangan do‘stlar</small></div>
       </div>
-
-      <button id="adminOpen" class="admin-button hidden">⚙️ ADMIN PANEL</button>
+      <button id="adminOpen" class="admin-button hidden"><svg class="ic ic-gear" viewBox="0 0 24 24"><use href="#i-gear"/></svg> ADMIN PANEL</button>
     </div>
 
-    <div class="section-title">👥 Taklif qilgan do‘stlarim</div>
+    <div class="section-title"><svg class="ic ic-users" viewBox="0 0 24 24"><use href="#i-users"/></svg> Taklif qilgan do‘stlarim</div>
 
     <div class="card referral-card">
       <div class="stats referral-stats">
         <div class="stat">
           <b id="confirmedCount">0</b>
-          <small>✅ Tasdiqlangan</small>
+          <small><svg class="ic ic-check" viewBox="0 0 24 24"><use href="#i-check"/></svg> Tasdiqlangan</small>
         </div>
         <div class="stat">
           <b id="pendingCount">0</b>
-          <small>⏳ Kutilmoqda</small>
+          <small><svg class="ic ic-clock" viewBox="0 0 24 24"><use href="#i-clock"/></svg> Kutilmoqda</small>
         </div>
         <div class="stat">
           <b id="leftCount">0</b>
-          <small>🚪 Tark etgan</small>
+          <small><svg class="ic ic-exit" viewBox="0 0 24 24"><use href="#i-exit"/></svg> Tark etgan</small>
         </div>
       </div>
 
@@ -330,8 +391,8 @@ body{
       </p>
 
       <div class="linkbox" id="refLink">Havola yuklanmoqda...</div>
-      <button class="btn" id="inviteBtn">➕ Do‘stlarni taklif qilish</button>
-      <button class="btn secondary" id="copyBtn">Havolani nusxalash</button>
+      <button class="btn" id="inviteBtn"><svg class="ic ic-userplus" viewBox="0 0 24 24"><use href="#i-userplus"/></svg> Do‘stlarni taklif qilish</button>
+      <button class="btn secondary" id="copyBtn"><svg class="ic ic-copy" viewBox="0 0 24 24"><use href="#i-copy"/></svg> Havolani nusxalash</button>
     </div>
 
     <div class="filter-row">
@@ -348,24 +409,24 @@ body{
 
 
   <section id="adminPage" class="hidden">
-    <div class="section-title">⚙️ Sovrinlarni boshqarish</div>
+    <div class="section-title"><svg class="ic ic-gear" viewBox="0 0 24 24"><use href="#i-gear"/></svg> Sovrinlarni boshqarish</div>
     <div class="card">
       <p style="color:#aaa;font-size:13px;line-height:1.5">
         Har bir o‘rin uchun sovrin nomi va Telegram custom emoji ID kiriting.
         Emoji ID bo‘sh qolsa, odatiy sovg‘a belgisi chiqadi.
       </p>
       <div id="prizeEditors"></div>
-      <button class="btn secondary" id="addPrize">＋ Yangi o‘rin qo‘shish</button>
-      <button class="btn" id="savePrizes">💾 O‘zgarishlarni saqlash</button>
-      <button class="btn secondary" id="backProfile">Profilga qaytish</button>
+      <button class="btn secondary" id="addPrize"><svg class="ic ic-plus" viewBox="0 0 24 24"><use href="#i-plus"/></svg> Yangi o‘rin qo‘shish</button>
+      <button class="btn" id="savePrizes"><svg class="ic ic-save" viewBox="0 0 24 24"><use href="#i-save"/></svg> O‘zgarishlarni saqlash</button>
+      <button class="btn secondary" id="backProfile"><svg class="ic ic-back" viewBox="0 0 24 24"><use href="#i-back"/></svg> Profilga qaytish</button>
     </div>
   </section>
 </div>
 
 <nav class="nav">
   <div class="nav-inner">
-    <button class="active" data-page="rating"><span class="ico">🏆</span>Reyting</button>
-    <button data-page="profile"><span class="ico">👤</span>Profil</button>
+    <button class="active" data-page="rating"><span class="ico"><svg class="ic ic-trophy" viewBox="0 0 24 24"><use href="#i-trophy"/></svg></span>Reyting</button>
+    <button data-page="profile"><span class="ico"><svg class="ic ic-user" viewBox="0 0 24 24"><use href="#i-user"/></svg></span>Profil</button>
   </div>
 </nav>
 
@@ -404,13 +465,16 @@ function prizeHTML(prize){
 
   const emoji = prize.emojiId
     ? '<tg-emoji class="prize-emoji" data-id="' + esc(prize.emojiId) + '"></tg-emoji>'
-    : '<span>🎁</span>';
+    : '<span><svg class="ic ic-gift" viewBox="0 0 24 24"><use href="#i-gift"/></svg></span>';
 
   return '<div class="prize-line">' + emoji +
     '<span>' + esc(prize.label) + '</span></div>';
 }
 
 
+function ico(n,c){return '<svg class="ic ic-'+n+(c?' '+c:'')+'" viewBox="0 0 24 24"><use href="#i-'+n+'"/></svg>'}
+function medalOrNum(n){n=Number(n);return n>=1&&n<=3?ico('medal','m'+n):n}
+const ST_IC={confirmed:'check',pending:'clock',left:'exit'};
 let friendFilter = 'all';
 
 function renderFriends(){
@@ -445,7 +509,7 @@ function renderFriends(){
             '<div class="friend-name">' + esc(friend.name || 'Foydalanuvchi') + '</div>' +
             '<div class="friend-id">ID: ' + esc(friend.id || '') + '</div>' +
           '</div>' +
-          '<span class="friend-status ' + esc(status) + '">' +
+          '<span class="friend-status ' + esc(status) + '">' + ico(ST_IC[status]||'clock') +
             esc(labels[status] || 'Kutilmoqda') +
           '</span>' +
         '</div>';
@@ -461,7 +525,7 @@ function render(){
   const list=data.leaderboard||[],me=data.me||{};
   $('board').innerHTML=list.length?list.map((u,i)=>`
     <div class="user ${String(u.id)===String(me.id)?'mine':''}">
-      <div class="rank">${u.rank||i+1}</div>
+      <div class="rank">${medalOrNum(u.rank||i+1)}</div>
       <div class="avatar">${avatarHTML(u)}</div>
       <div class="info">
         <div class="name">${esc(u.name||'Ishtirokchi')}</div>
@@ -569,7 +633,7 @@ function addPrizeEditor(prize={rank:adminPrizes.length+1,label:'',emojiId:''}){
   box.className='prize-editor';
   box.innerHTML=`
     <div class="editor-head">
-      <b>🏆 Sovrin</b>
+      <b><svg class="ic ic-trophy" viewBox="0 0 24 24"><use href="#i-trophy"/></svg> Sovrin</b>
       <button class="delete-btn" type="button">O‘chirish</button>
     </div>
     <div class="admin-row">

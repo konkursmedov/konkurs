@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Konkurs | UZ</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --bg:#101014;--card:#1d1d20;--text:#fff;
+  --muted:#929298;--gold:#f2c94c;
+  --purple:#9472ff;--line:rgba(255,255,255,.09);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:system-ui,-apple-system,sans-serif;
+  padding:env(safe-area-inset-top) 14px 100px;
+  overflow-x:hidden;
+}
+.wrap{max-width:560px;margin:auto;position:relative;z-index:1}
+.header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:19px 3px;
+}
+.logo{font-size:21px;font-weight:900;letter-spacing:.5px}
+.logo span{color:var(--purple)}
+.live{
+  color:#70e0a0;background:#193327;
+  padding:7px 12px;border-radius:20px;font-size:11px;
+}
+.section-title{font-size:19px;font-weight:850;margin:21px 3px 13px}
+.card{
+  background:var(--card);border:1px solid var(--line);
+  border-radius:19px;padding:15px;margin-bottom:13px;
+}
+.hidden{display:none!important}
+
+/* SUZUVCHI SVG BEZAKLAR */
+.floaters{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.float{
+  position:absolute;width:42px;height:42px;opacity:.13;
+  animation:float 8s ease-in-out infinite;
+}
+.float:nth-child(1){top:15%;left:4%;animation-delay:-2s}
+.float:nth-child(2){top:37%;right:4%;animation-delay:-5s}
+.float:nth-child(3){top:72%;left:7%;animation-delay:-1s}
+.float:nth-child(4){top:82%;right:8%;animation-delay:-4s}
+@keyframes float{
+  0%,100%{transform:translateY(0) rotate(-12deg)}
+  50%{transform:translateY(-25px) rotate(15deg)}
+}
+
+/* COUNTDOWN */
+.timer-card{
+  position:relative;overflow:hidden;
+  padding:18px;border-radius:22px;
+  background:linear-gradient(130deg,#30234f,#1c1830 75%);
+  border:1px solid rgba(180,150,255,.2);
+  margin-bottom:20px;
+}
+.timer-card:after{
+  content:"";position:absolute;width:150px;height:150px;
+  border-radius:50%;background:#9472ff20;right:-55px;top:-70px;
+}
+.timer-label{font-size:12px;color:#c7b9ed;position:relative;z-index:1}
+.timer-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:9px;margin-top:13px;position:relative;z-index:1;
+}
+.time-box{
+  min-width:0;text-align:center;
+  perspective:400px;
+}
+.time-number{
+  background:linear-gradient(160deg,#393052,#211b35);
+  border:1px solid #ffffff16;border-radius:13px;
+  padding:12px 3px;font-size:25px;font-weight:900;
+  font-variant-numeric:tabular-nums;
+  box-shadow:0 7px 0 #100d1c;
+  animation:cardIn .35s ease;
+}
+@keyframes cardIn{
+  from{transform:rotateX(-35deg);opacity:.5}
+  to{transform:rotateX(0);opacity:1}
+}
+.time-box small{display:block;color:#bcb2d5;font-size:10px;margin-top:12px}
+.timer-finished{margin-top:13px;color:var(--gold);font-weight:800}
+
+/* REYTING */
+.board{overflow:hidden;padding:0}
+.user{
+  display:flex;align-items:center;gap:13px;
+  min-height:82px;padding:13px 15px;
+  position:relative;
+}
+.user:not(:last-child):after{
+  content:"";position:absolute;bottom:0;right:0;
+  width:calc(100% - 78px);height:1px;background:var(--line);
+}
+.user.mine{background:#9472ff13}
+.rank{
+  width:26px;flex:none;text-align:center;
+  font-size:20px;font-weight:850;color:#929298;
+}
+.avatar{
+  width:57px;height:57px;flex:none;border-radius:50%;
+  display:grid;place-items:center;overflow:hidden;
+  background:linear-gradient(135deg,#8f70f5,#5039a1);
+  font-size:20px;font-weight:800;
+  border:1px solid #ffffff16;
+}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.info{flex:1;min-width:0}
+.name{
+  font-size:17px;font-weight:750;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.prize-line{
+  display:flex;align-items:center;gap:6px;
+  margin-top:5px;color:var(--gold);
+  font-size:14px;font-weight:700;
+  min-width:0;
+}
+.prize-line span{
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.prize-emoji{width:19px;height:19px;object-fit:contain;flex:none}
+.no-prize{color:#85818f;font-size:12px}
+.score{
+  flex:none;min-width:61px;text-align:center;
+  background:#493d1d;color:#f6d45f;
+  border-radius:30px;padding:10px 12px;
+  font-size:19px;font-weight:900;
+}
+.empty{text-align:center;padding:35px 15px;color:var(--muted)}
+.me-label{color:#bcaaff;font-size:11px;margin-top:4px}
+
+/* FRIENDS + PROFILE */
+.friend-card{text-align:center;padding:24px 17px}
+.big-icon{
+  width:72px;height:72px;border-radius:24px;
+  margin:0 auto 15px;background:#33265a;
+  display:grid;place-items:center;font-size:34px;
+}
+.friend-card h2{font-size:20px;margin:8px 0}
+.friend-card p{color:var(--muted);font-size:14px;line-height:1.6}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.stat{background:#28213f;border-radius:15px;padding:16px 8px}
+.stat b{display:block;font-size:23px;color:#c7b4ff}
+.stat small{color:var(--muted);font-size:11px}
+.linkbox{
+  background:#110e20;border:1px dashed #63518e;
+  border-radius:13px;padding:13px;font-size:12px;
+  word-break:break-all;color:#c9baff;margin:18px 0;
+}
+.btn{
+  width:100%;padding:14px;border:0;border-radius:14px;
+  background:var(--purple);color:white;font-size:14px;
+  font-weight:800;margin-top:9px;
+}
+.btn.secondary{background:#30264e;color:#d4c7ff}
+.profile-top{text-align:center;padding:24px 15px}
+.profile-top .avatar{width:85px;height:85px;margin:auto;font-size:28px}
+.profile-top h2{margin:13px 0 4px}
+.profile-top p{color:var(--muted);margin:0;font-size:13px}
+
+/* ADMIN */
+.admin-button{
+  margin-top:17px;background:#382b19;color:#f5d36c;
+  border:1px solid #7b612b;border-radius:13px;
+  width:100%;padding:13px;font-weight:800;
+}
+.admin-row{
+  display:grid;grid-template-columns:65px 1fr;
+  gap:9px;margin:12px 0;
+}
+.field{
+  width:100%;padding:12px;border-radius:11px;
+  background:#111116;color:#fff;border:1px solid #39343f;
+  outline:none;font-size:14px;min-width:0;
+}
+.field:focus{border-color:var(--purple)}
+.field-label{font-size:11px;color:var(--muted);display:block;margin:10px 0 5px}
+.prize-editor{
+  background:#25222b;border:1px solid var(--line);
+  border-radius:14px;padding:13px;margin:10px 0;
+}
+.editor-head{display:flex;justify-content:space-between;align-items:center}
+.delete-btn{border:0;background:#48252b;color:#ff9c9c;padding:7px 10px;border-radius:9px}
+.admin-actions{display:flex;gap:8px}
+.admin-actions button{flex:1}
+
+/* NAV */
+.nav{
+  position:fixed;bottom:0;left:0;right:0;z-index:5;
+  padding:9px 14px max(12px,env(safe-area-inset-bottom));
+  background:#101014f5;border-top:1px solid var(--line);
+  display:flex;justify-content:center;backdrop-filter:blur(16px);
+}
+.nav-inner{width:100%;max-width:560px;display:flex;gap:8px}
+.nav button{
+  flex:1;background:none;border:0;color:var(--muted);
+  padding:8px 5px;border-radius:13px;font-size:12px;font-weight:700;
+}
+.nav button .ico{display:block;font-size:21px;margin-bottom:3px}
+.nav button.active{background:#30264e;color:#cbbaff}
+.toast{
+  position:fixed;bottom:100px;left:50%;z-index:10;
+  transform:translateX(-50%);background:white;color:#171126;
+  border-radius:12px;padding:11px 17px;font-size:13px;
+  font-weight:700;opacity:0;transition:.2s;pointer-events:none;
+}
+.toast.show{opacity:1}
+
+/* PROFIL ICHIDAGI REFERAL BO'LIMI */
+.referral-card{margin-top:12px}
+.referral-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.referral-stats .stat{min-width:0;padding:13px 5px}
+.referral-stats .stat b{font-size:23px}
+.referral-stats .stat small{font-size:10px;line-height:1.3}
+.referral-title{font-size:18px;font-weight:800;text-align:center;margin-top:20px}
+.referral-description{font-size:12px;line-height:1.6;color:#aaa;text-align:center}
+.filter-row{display:flex;gap:7px;overflow-x:auto;padding:14px 0;scrollbar-width:none}
+.filter-row::-webkit-scrollbar{display:none}
+.friend-filter{flex:0 0 auto;border:1px solid #39304f;background:#211b30;color:#c9c0dc;border-radius:22px;padding:9px 13px;font-size:11px;font-weight:700}
+.friend-filter.active{background:#7546c8;border-color:#9a6cf0;color:white}
+.friends-list{min-height:70px}
+.friend-row{display:flex;align-items:center;gap:11px;padding:12px 2px;border-bottom:1px solid #ffffff10}
+.friend-row:last-child{border-bottom:0}
+.friend-avatar{width:43px;height:43px;flex:0 0 43px;border-radius:50%;overflow:hidden;background:#49316c;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800}
+.friend-avatar img{width:100%;height:100%;object-fit:cover}
+.friend-info{flex:1;min-width:0}
+.friend-name{font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.friend-id{font-size:10px;color:#858095;margin-top:4px}
+.friend-status{font-size:10px;font-weight:700;padding:6px 8px;border-radius:12px;white-space:nowrap}
+.friend-status.confirmed{color:#6ee7a2;background:#173b2c}
+.friend-status.pending{color:#ffd477;background:#493719}
+.friend-status.left{color:#ff9999;background:#482525}
+
+
+/* ===== PATCH 2: SVG ikonlar ===== */
+.ic{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em;flex:none;display:inline-block}
+.ic-trophy,.ic-flag,.ic-gift{color:#f2c94c}
+.ic-hourglass{color:#c7b9ed}
+.ic-user,.ic-users{color:#c4a5ff}
+.ic-check{color:#6ee7a2}
+.ic-clock{color:#ffd477}
+.ic-exit{color:#ff9999}
+.ic-gear{color:#f5d36c}
+.ic-trophy{animation:bob 2.6s ease-in-out infinite}
+.ic-hourglass{animation:flip 3.4s ease-in-out infinite}
+.ic-gear{animation:spin 8s linear infinite}
+.ic-check,.ic-clock,.ic-users,.ic-userplus,.ic-plus{animation:pop 2.6s ease-in-out infinite}
+.ic-exit{animation:nudge 1.8s ease-in-out infinite}
+.ic-gift{animation:wiggle 2.4s ease-in-out infinite}
+.ic-flag{animation:wave 1.8s ease-in-out infinite;transform-origin:20% 90%}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-3px) rotate(5deg)}}
+@keyframes flip{0%,60%{transform:rotate(0)}100%{transform:rotate(180deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pop{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+@keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(3px)}}
+@keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
+@keyframes wave{0%,100%{transform:skewX(0)}50%{transform:skewX(-9deg)}}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#70e0a0;margin-right:6px;box-shadow:0 0 8px #70e0a0;animation:blink 1.4s ease-in-out infinite}
+@keyframes blink{50%{opacity:.3}}
+.section-title{display:flex;align-items:center;gap:9px}
+.section-title .ic{width:24px;height:24px}
+.timer-label{display:flex;align-items:center;gap:7px}
+.btn,.admin-button{display:flex;align-items:center;justify-content:center;gap:8px}
+.referral-stats .stat small{display:flex;align-items:center;justify-content:center;gap:4px}
+.nav button .ico{display:flex;justify-content:center;margin-bottom:3px}
+.nav button .ic{width:24px;height:24px;color:#929298;animation:none;transition:.2s}
+.nav button.active .ic{color:#cbbaff;animation:bob 2s ease-in-out infinite}
+.nav button.active .ic-trophy{color:#f2c94c}
+.prize-line .ic{width:19px;height:19px}
+@media (prefers-reduced-motion:reduce){.ic,.dot{animation:none!important}}
+
+/* ===== PATCH 3: profil ===== */
+.profile-top{padding:0 15px 22px;overflow:hidden;text-align:center}
+.p-banner{height:100px;margin:0 -15px;position:relative;overflow:hidden;background:linear-gradient(135deg,#5b3fd0,#9472ff 50%,#d78bff)}
+.p-banner:before,.p-banner:after{content:"";position:absolute;border-radius:50%;background:#ffffff1f}
+.p-banner:before{width:120px;height:120px;right:-30px;top:-50px}
+.p-banner:after{width:70px;height:70px;left:20px;bottom:-35px}
+.p-ring{position:relative;width:106px;height:106px;margin:-54px auto 0}
+.p-ring:before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(#f2c94c,#9472ff,#6ee7a2,#f2c94c);animation:spin 6s linear infinite}
+.profile-top .p-ring .avatar{position:absolute;inset:4px;width:auto;height:auto;margin:0;font-size:32px;border:4px solid #1d1d20}
+.profile-top h2{margin:14px 0 8px;font-size:22px}
+.p-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:20px;background:#2b2342;color:#c9baff;font-size:12px;font-weight:700}
+.p-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.p-stat{background:linear-gradient(160deg,#2b2347,#211b36);border:1px solid #ffffff12;border-radius:18px;padding:15px 8px}
+.p-ico{width:42px;height:42px;margin:0 auto 9px;border-radius:14px;display:grid;place-items:center}
+.p-ico .ic{width:23px;height:23px}
+.p-ico.gold{background:#f2c94c1f}
+.p-ico.green{background:#6ee7a21f}
+.p-stat b{display:block;font-size:27px}
+.p-stat small{color:var(--muted);font-size:11px}
+.admin-button{margin-top:16px}
+.referral-stats .stat{border:1px solid #ffffff10;background:linear-gradient(160deg,#2b2347,#211b36)}
+.linkbox{background:linear-gradient(135deg,#150f2b,#110e20);border:1px dashed #7a64b8;font-family:ui-monospace,monospace}
+.friend-status{display:inline-flex;align-items:center;gap:4px}
+.friend-status .ic{width:13px;height:13px;animation:none}
+.rank{width:32px}
+.rank .ic{width:30px;height:30px}
+.m1{color:#f2c94c;animation:bob 2.6s ease-in-out infinite}
+.m2{color:#d5d9e2}
+.m3{color:#e39a6e}
+
+/* ===== PATCH 4: full screen ===== */
+body{padding-top:calc(var(--tg-safe-area-inset-top,env(safe-area-inset-top,0px)) + var(--tg-content-safe-area-inset-top,0px))}
+.nav{bottom:max(12px,var(--tg-safe-area-inset-bottom,0px),env(safe-area-inset-bottom,0px))}
+.header{padding-top:12px}
+
+/* ===== PATCH 5: profil menyusi ===== */
+.menu{background:linear-gradient(160deg,#211f2b,#18171e);border:1px solid #ffffff14;border-radius:20px;margin:14px 0;overflow:hidden;box-shadow:0 10px 30px #0006}
+.menu:not(:has(.menu-row:not(.hidden))){display:none}
+.menu-row{width:100%;display:flex;align-items:center;gap:13px;padding:13px 15px;background:none;border:0;color:var(--text);font-size:15px;font-weight:700;text-align:left;position:relative;font-family:inherit}
+.menu-row+.menu-row:before{content:"";position:absolute;top:0;left:64px;right:0;height:1px;background:var(--line)}
+.menu-row:active{background:#ffffff0a}
+.mi{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;flex:none}
+.mi .ic{width:20px;height:20px;color:#fff;animation:none}
+.c-purple{background:linear-gradient(135deg,#a58aff,#7a56e8)}
+.c-blue{background:linear-gradient(135deg,#5ab8ff,#3a7be0)}
+.c-green{background:linear-gradient(135deg,#5be3a0,#2fb877)}
+.c-pink{background:linear-gradient(135deg,#ff8fb8,#e0538a)}
+.c-gold{background:linear-gradient(135deg,#f7d56a,#e0a82e)}
+.ml{flex:1}
+.mb{background:#ffffff14;color:#cbbaff;border-radius:12px;padding:3px 9px;font-size:12px;font-weight:800}
+.menu-row>.ic{width:18px;height:18px;color:#6f6a7c;animation:none}
+.menu-title{font-size:12px;color:var(--muted);margin:22px 6px -6px;font-weight:700;letter-spacing:.7px;text-transform:uppercase}
+.switch{position:relative;width:46px;height:28px;flex:none}
+.switch input{opacity:0;position:absolute;inset:0;width:100%;height:100%;margin:0;z-index:2}
+.switch i{position:absolute;inset:0;border-radius:20px;background:#3a3548;transition:.2s}
+.switch i:before{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;border-radius:50%;background:#fff;transition:.2s}
+.switch input:checked+i{background:linear-gradient(135deg,#a58aff,#7a56e8)}
+.switch input:checked+i:before{transform:translateX(18px)}
+.actions{display:grid;grid-template-columns:1.4fr 1fr;gap:10px;margin-top:14px}
+.act{display:flex;align-items:center;justify-content:center;gap:8px;padding:15px 10px;border:0;border-radius:16px;background:#2b2342;color:#d4c7ff;font-size:14px;font-weight:800;font-family:inherit}
+.act.primary{background:linear-gradient(135deg,#a58aff,#7a56e8);color:#fff;box-shadow:0 8px 20px #7a56e844}
+.act .ic{width:19px;height:19px;color:inherit;animation:none}
+.act:active{transform:scale(.97)}
+.linkpill{margin-top:10px;padding:11px 14px;border-radius:14px;background:#110e20;border:1px dashed #63518e;color:#a99ad6;font-size:11px;font-family:ui-monospace,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+.progress{margin-top:18px;text-align:left}
+.progress-text{font-size:12px;color:#c9baff;display:flex;align-items:center;gap:6px;font-weight:700}
+.progress-text .ic{width:15px;height:15px}
+.progress-track{height:9px;border-radius:9px;background:#ffffff12;margin-top:9px;overflow:hidden}
+.progress-track i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,#9472ff,#f2c94c);transition:width .8s ease}
+.sub-head{display:flex;align-items:center;gap:12px;font-size:19px;font-weight:850;margin:21px 3px 14px}
+.sub-back{width:38px;height:38px;border-radius:12px;border:0;background:#2b2342;color:#d4c7ff;display:grid;place-items:center}
+.sub-back .ic{width:20px;height:20px;animation:none;color:inherit}
+.steps .step{display:flex;gap:13px;align-items:center;padding:13px 2px}
+.steps .step+.step{border-top:1px solid var(--line)}
+.steps .step b{font-size:15px}
+body.noanim *,body.noanim *:before,body.noanim *:after{animation:none!important;transition:none!important}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17.5 14.2c2.7.3 4.5 2 4.5 4.8"/></symbol><symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9"/></symbol><symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 3 3 5-6"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol id="i-exit" viewBox="0 0 24 24"><path d="M10 3H5a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h5M16 8l4 4-4 4M20 12H9"/></symbol><symbol id="i-userplus" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6M19 8v6M16 11h6"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l4 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></symbol><symbol id="i-gift" viewBox="0 0 24 24"><path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14"/><path d="M12 7C9 7 8 3.5 10 3.5S12 7 12 7ZM12 7c3 0 4-3.5 2-3.5S12 7 12 7Z"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-medal" viewBox="0 0 24 24"><path d="M8 3l4 7 4-7"/><circle cx="12" cy="15" r="6" fill="currentColor" fill-opacity=".25"/><path d="m12 12.2.9 1.9 2.1.3-1.5 1.5.4 2.1-1.9-1-1.9 1 .4-2.1L9 14.4l2.1-.3Z" fill="currentColor"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol><symbol id="i-vibrate" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="18" rx="2"/><path d="M4 8v8M20 8v8M1.5 10.5v3M22.5 10.5v3"/></symbol><symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.5-3.5M4 4v4h4M4 13a8 8 0 0 0 14.5 3.5M20 20v-4h-4"/></symbol><symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6"/></symbol></svg>
+
+<div class="floaters" aria-hidden="true">
+  <svg class="float" viewBox="0 0 48 48" fill="none">
+    <path d="M8 19h32v23H8zM5 12h38v8H5zM24 12v30M24 12C8 12 10 0 17 4c4 2 7 8 7 8Zm0 0c16 0 14-12 7-8-4 2-7 8-7 8Z" stroke="#c4a5ff" stroke-width="3" stroke-linejoin="round"/>
+  </svg>
+  <svg class="float" viewBox="0 0 48 48" fill="none">
+    <path d="m24 3 6 13 14 2-10 10 2 15-12-7-12 7 2-15L4 18l14-2 6-13Z" stroke="#f2c94c" stroke-width="3" stroke-linejoin="round"/>
+  </svg>
+  <svg class="float" viewBox="0 0 48 48" fill="none">
+    <circle cx="24" cy="24" r="19" stroke="#a78bfa" stroke-width="3"/>
+    <path d="M15 25 21 31 34 17" stroke="#a78bfa" stroke-width="3" stroke-linecap="round"/>
+  </svg>
+  <svg class="float" viewBox="0 0 48 48" fill="none">
+    <path d="M24 4 29 17 43 18 32 27 36 42 24 34 12 42 16 27 5 18 19 17 24 4Z" stroke="#f2c94c" stroke-width="3" stroke-linejoin="round"/>
+  </svg>
+</div>
+
+<div class="wrap">
+  <header class="header">
+    <div class="logo">KONKURS <span>| UZ</span></div>
+    <div class="live"><i class="dot"></i>LIVE</div>
+  </header>
+
+  <div class="timer-card">
+    <div class="timer-label"><svg class="ic ic-hourglass" viewBox="0 0 24 24"><use href="#i-hourglass"/></svg> KONKURS TUGASHIGA QOLDI</div>
+    <div class="timer-grid" id="timerGrid">
+      <div class="time-box"><div class="time-number">--</div><small>KUN</small></div>
+      <div class="time-box"><div class="time-number">--</div><small>SOAT</small></div>
+      <div class="time-box"><div class="time-number">--</div><small>DAQIQA</small></div>
+      <div class="time-box"><div class="time-number">--</div><small>SONIYA</small></div>
+    </div>
+    <div id="timerFinished" class="timer-finished hidden"><svg class="ic ic-flag" viewBox="0 0 24 24"><use href="#i-flag"/></svg> Konkurs yakunlandi</div>
+  </div>
+
+  <section id="ratingPage">
+    <div class="section-title"><svg class="ic ic-trophy" viewBox="0 0 24 24"><use href="#i-trophy"/></svg> Ishtirokchilar reytingi</div>
+    <div class="card board" id="board">
+      <div class="empty">Reyting yuklanmoqda...</div>
+    </div>
+  </section>
+
+  
+  <section id="profilePage" class="hidden">
+    <div id="subMain">
+      <div class="card profile-top">
+        <div class="p-banner"></div>
+        <div class="p-ring"><div class="avatar" id="profileAvatar">?</div></div>
+        <h2 id="profileName">Yuklanmoqda...</h2>
+        <div class="p-stats">
+          <div class="p-stat"><div class="p-ico gold"><svg class="ic ic-trophy" viewBox="0 0 24 24"><use href="#i-trophy"/></svg></div><b id="profileRank">–</b><small>O‘rin</small></div>
+          <div class="p-stat"><div class="p-ico green"><svg class="ic ic-users" viewBox="0 0 24 24"><use href="#i-users"/></svg></div><b id="profileScore">0</b><small>Do‘stlar</small></div>
+        </div>
+        <div class="progress hidden" id="progressBox">
+          <div class="progress-text" id="progressText"></div>
+          <div class="progress-track"><i id="progressBar"></i></div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="act primary" id="inviteBtn"><svg class="ic ic-share" viewBox="0 0 24 24"><use href="#i-share"/></svg><span>Taklif qilish</span></button>
+        <button class="act" id="copyBtn"><svg class="ic ic-copy" viewBox="0 0 24 24"><use href="#i-copy"/></svg><span>Nusxalash</span></button>
+      </div>
+      <div class="linkpill" id="refLink">...</div>
+
+      <div class="menu">
+        <button class="menu-row" id="goFriends"><span class="mi c-purple"><svg class="ic ic-users" viewBox="0 0 24 24"><use href="#i-users"/></svg></span><span class="ml">Do‘stlarim</span><span class="mb" id="menuFriendsBadge">0</span><svg class="ic ic-chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></button>
+        <button class="menu-row" id="goHow"><span class="mi c-blue"><svg class="ic ic-help" viewBox="0 0 24 24"><use href="#i-help"/></svg></span><span class="ml">Qanday ishlaydi</span><svg class="ic ic-chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></button>
+        <button class="menu-row" id="refreshBtn"><span class="mi c-green"><svg class="ic ic-refresh" viewBox="0 0 24 24"><use href="#i-refresh"/></svg></span><span class="ml">Yangilash</span><svg class="ic ic-chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></button>
+      </div>
+
+      <div class="menu-title">Sozlamalar</div>
+      <div class="menu">
+        <div class="menu-row"><span class="mi c-pink"><svg class="ic ic-vibrate" viewBox="0 0 24 24"><use href="#i-vibrate"/></svg></span><span class="ml">Tebranish</span><span class="switch"><input type="checkbox" id="setHaptic"><i></i></span></div>
+        <div class="menu-row"><span class="mi c-gold"><svg class="ic ic-sparkle" viewBox="0 0 24 24"><use href="#i-sparkle"/></svg></span><span class="ml">Animatsiyalar</span><span class="switch"><input type="checkbox" id="setAnim"><i></i></span></div>
+      </div>
+
+      <div class="menu hidden-if-empty">
+        <button id="adminOpen" class="menu-row hidden"><span class="mi c-gold"><svg class="ic ic-gear" viewBox="0 0 24 24"><use href="#i-gear"/></svg></span><span class="ml">Admin panel</span><svg class="ic ic-chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></button>
+      </div>
+    </div>
+
+    <div id="subFriends" class="hidden">
+      <div class="sub-head"><button class="sub-back" data-sub="main"><svg class="ic ic-back" viewBox="0 0 24 24"><use href="#i-back"/></svg></button>Do‘stlarim</div>
+      <div class="card">
+        <div class="stats referral-stats">
+          <div class="stat"><b id="confirmedCount">0</b><small><svg class="ic ic-check" viewBox="0 0 24 24"><use href="#i-check"/></svg> Tasdiqlangan</small></div>
+          <div class="stat"><b id="pendingCount">0</b><small><svg class="ic ic-clock" viewBox="0 0 24 24"><use href="#i-clock"/></svg> Kutilmoqda</small></div>
+          <div class="stat"><b id="leftCount">0</b><small><svg class="ic ic-exit" viewBox="0 0 24 24"><use href="#i-exit"/></svg> Tark etgan</small></div>
+        </div>
+      </div>
+      <div class="filter-row">
+        <button class="friend-filter active" data-filter="all">Barchasi</button>
+        <button class="friend-filter" data-filter="confirmed">Tasdiqlangan</button>
+        <button class="friend-filter" data-filter="pending">Kutilmoqda</button>
+        <button class="friend-filter" data-filter="left">Tark etgan</button>
+      </div>
+      <div class="card friends-list" id="friendsList"><div class="empty">...</div></div>
+    </div>
+
+    <div id="subHow" class="hidden">
+      <div class="sub-head"><button class="sub-back" data-sub="main"><svg class="ic ic-back" viewBox="0 0 24 24"><use href="#i-back"/></svg></button>Qanday ishlaydi</div>
+      <div class="card steps">
+        <div class="step"><span class="mi c-purple"><svg class="ic ic-share" viewBox="0 0 24 24"><use href="#i-share"/></svg></span><b>Havolani ulashing</b></div>
+        <div class="step"><span class="mi c-blue"><svg class="ic ic-userplus" viewBox="0 0 24 24"><use href="#i-userplus"/></svg></span><b>Do‘st botga kiradi</b></div>
+        <div class="step"><span class="mi c-green"><svg class="ic ic-check" viewBox="0 0 24 24"><use href="#i-check"/></svg></span><b>Kanalga obuna bo‘ladi, ball sizga</b></div>
+      </div>
+    </div>
+  </section>
+
+
+  <section id="adminPage" class="hidden">
+    <div class="section-title"><svg class="ic ic-gear" viewBox="0 0 24 24"><use href="#i-gear"/></svg> Sovrinlarni boshqarish</div>
+    <div class="card">
+      <p style="color:#aaa;font-size:13px;line-height:1.5">
+        Har bir o‘rin uchun sovrin nomi va Telegram custom emoji ID kiriting.
+        Emoji ID bo‘sh qolsa, odatiy sovg‘a belgisi chiqadi.
+      </p>
+      <div id="prizeEditors"></div>
+      <button class="btn secondary" id="addPrize"><svg class="ic ic-plus" viewBox="0 0 24 24"><use href="#i-plus"/></svg> Yangi o‘rin qo‘shish</button>
+      <button class="btn" id="savePrizes"><svg class="ic ic-save" viewBox="0 0 24 24"><use href="#i-save"/></svg> O‘zgarishlarni saqlash</button>
+      <button class="btn secondary" id="backProfile"><svg class="ic ic-back" viewBox="0 0 24 24"><use href="#i-back"/></svg> Profilga qaytish</button>
+    </div>
+  </section>
+</div>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <button class="active" data-page="rating"><span class="ico"><svg class="ic ic-trophy" viewBox="0 0 24 24"><use href="#i-trophy"/></svg></span>Reyting</button>
+    <button data-page="profile"><span class="ico"><svg class="ic ic-user" viewBox="0 0 24 24"><use href="#i-user"/></svg></span>Profil</button>
+  </div>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const tg = window.Telegram?.WebApp;
+if(tg){
+  tg.ready();tg.expand();
+  try{tg.disableVerticalSwipes&&tg.disableVerticalSwipes()}catch(e){}
+  try{if(tg.requestFullscreen&&!tg.isFullscreen)tg.requestFullscreen()}catch(e){}
+  /* PATCH 4 */
+  try{tg.setHeaderColor('#101014');tg.setBackgroundColor('#101014')}catch(e){}
+}
+
+const API_URL='/api/contest';
+let data=null,endMs=0,adminPrizes=[];
+const $=id=>document.getElementById(id);
+
+function esc(v){
+  return String(v??'').replace(/[&<>"']/g,c=>({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  })[c]);
+}
+function showToast(message){
+  const el=$('toast');el.textContent=message;
+  el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1900);
+}
+function avatarHTML(user){
+  const initial=esc((user.name||'?').trim().charAt(0).toUpperCase());
+  return user.photo
+    ? `<img src="${esc(user.photo)}" alt="" onerror="this.remove()">`
+    : initial;
+}
+function prizeHTML(prize){
+  if(!prize || !prize.label){
+    return '<div class="no-prize">Sovrin belgilanmagan</div>';
+  }
+
+  const emoji = prize.emojiId
+    ? '<tg-emoji class="prize-emoji" data-id="' + esc(prize.emojiId) + '"></tg-emoji>'
+    : '<span><svg class="ic ic-gift" viewBox="0 0 24 24"><use href="#i-gift"/></svg></span>';
+
+  return '<div class="prize-line">' + emoji +
+    '<span>' + esc(prize.label) + '</span></div>';
+}
+
+
+function ico(n,c){return '<svg class="ic ic-'+n+(c?' '+c:'')+'" viewBox="0 0 24 24"><use href="#i-'+n+'"/></svg>'}
+function medalOrNum(n){n=Number(n);return n>=1&&n<=3?ico('medal','m'+n):n}
+const ST_IC={confirmed:'check',pending:'clock',left:'exit'};
+let friendFilter = 'all';
+
+function renderFriends(){
+  const friends = data?.friends || [];
+  const stats = data?.friendStats || {};
+
+  $('confirmedCount').textContent = stats.confirmed ?? 0;
+  $('pendingCount').textContent = stats.pending ?? 0;
+  $('leftCount').textContent = stats.left ?? 0;
+
+  const filtered = friendFilter === 'all'
+    ? friends
+    : friends.filter(friend => friend.status === friendFilter);
+
+  $('friendsList').innerHTML = filtered.length
+    ? filtered.map(friend => {
+        const status = friend.status || 'pending';
+        const labels = {
+          confirmed: 'Tasdiqlangan',
+          pending: 'Kutilmoqda',
+          left: 'Kanalni tark etgan'
+        };
+
+        const avatar = friend.photo
+          ? '<img src="' + esc(friend.photo) + '" onerror="this.parentElement.textContent=\'' +
+            esc((friend.name || '?').charAt(0).toUpperCase()) + '\'" alt="">'
+          : esc((friend.name || '?').trim().charAt(0).toUpperCase());
+
+        return '<div class="friend-row">' +
+          '<div class="friend-avatar">' + avatar + '</div>' +
+          '<div class="friend-info">' +
+            '<div class="friend-name">' + esc(friend.name || 'Foydalanuvchi') + '</div>' +
+            '<div class="friend-id">ID: ' + esc(friend.id || '') + '</div>' +
+          '</div>' +
+          '<span class="friend-status ' + esc(status) + '">' + ico(ST_IC[status]||'clock') +
+            esc(labels[status] || 'Kutilmoqda') +
+          '</span>' +
+        '</div>';
+      }).join('')
+    : '<div class="empty">Bu bo‘limda hozircha foydalanuvchilar yo‘q.</div>';
+
+  document.querySelectorAll('.friend-filter').forEach(button => {
+    button.classList.toggle('active', button.dataset.filter === friendFilter);
+  });
+}
+
+function render(){
+  const list=data.leaderboard||[],me=data.me||{};
+  $('board').innerHTML=list.length?list.map((u,i)=>`
+    <div class="user ${String(u.id)===String(me.id)?'mine':''}">
+      <div class="rank">${medalOrNum(u.rank||i+1)}</div>
+      <div class="avatar">${avatarHTML(u)}</div>
+      <div class="info">
+        <div class="name">${esc(u.name||'Ishtirokchi')}</div>
+        ${prizeHTML(u.prize)}
+        ${String(u.id)===String(me.id)?'<div class="me-label">Bu siz</div>':''}
+      </div>
+      <div class="score">${Number(u.score)||0}</div>
+    </div>
+  `).join(''):'<div class="empty">Hozircha qatnashchilar yo‘q.</div>';
+
+  const score=Number(me.score)||0,rank=me.rank||'–';
+$('profileRank').textContent=rank;
+  $('profileScore').textContent=data.friendStats?.confirmed ?? score;
+  $('profileName').textContent=me.name||'Ishtirokchi';
+  $('profileAvatar').innerHTML=avatarHTML(me);
+  $('refLink').textContent=me.link||'Havola mavjud emas';
+  renderFriends();
+
+  if(me.isAdmin){
+    $('adminOpen').classList.remove('hidden');
+  }else{
+    $('adminOpen').classList.add('hidden');
+  }
+  endMs=new Date(data.ends_at).getTime();
+  updateTimer();
+}
+
+function updateTimer(){
+  if(!endMs||isNaN(endMs))return;
+  const left=Math.max(0,endMs-Date.now());
+  if(left<=0){
+    $('timerGrid').classList.add('hidden');
+    $('timerFinished').classList.remove('hidden');
+    return;
+  }
+  $('timerFinished').classList.add('hidden');
+  $('timerGrid').classList.remove('hidden');
+
+  const values=[
+    Math.floor(left/86400000),
+    Math.floor(left%86400000/3600000),
+    Math.floor(left%3600000/60000),
+    Math.floor(left%60000/1000)
+  ];
+  const labels=['KUN','SOAT','DAQIQA','SONIYA'];
+  $('timerGrid').innerHTML=values.map((v,i)=>`
+    <div class="time-box">
+      <div class="time-number">${String(v).padStart(i===0?1:2,'0')}</div>
+      <small>${labels[i]}</small>
+    </div>
+  `).join('');
+}
+
+async function api(path,options={}){
+  const response=await fetch(path,{
+    ...options,
+    headers:{
+      'X-Init-Data':tg?tg.initData:'',
+      ...(options.headers||{})
+    }
+  });
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(result.error||'Server xatosi: '+response.status);
+  return result;
+}
+
+async function load(){
+  try{
+    data=await api(API_URL);
+    render();
+  }catch(error){
+    $('board').innerHTML=`<div class="empty">${esc(error.message)}<br><br>Botga /start yuboring.</div>`;
+    $('timerGrid').classList.add('hidden');
+  }
+}
+
+function openPage(page){
+  const tc=document.querySelector('.timer-card');if(tc)tc.classList.toggle('hidden',page!=='rating');
+  if(page==='profile')showSub('main');
+  ['rating','profile','admin'].forEach(name=>{
+    $(name+'Page').classList.toggle('hidden',name!==page);
+  });
+  document.querySelectorAll('.nav button').forEach(btn=>{
+    btn.classList.toggle('active',btn.dataset.page===page);
+  });
+}
+document.querySelectorAll('.nav button').forEach(btn=>{
+  btn.addEventListener('click',()=>openPage(btn.dataset.page));
+});
+
+function invite(){
+  if(!data?.me?.link)return showToast('Havola hali tayyor emas');
+  const url='https://t.me/share/url?url='+encodeURIComponent(data.me.link)+
+    '&text='+encodeURIComponent('Konkursga qo‘shiling!');
+  if(tg)tg.openTelegramLink(url);else window.open(url,'_blank');
+}
+async function copyLink(){
+  const link=data?.me?.link;
+  if(!link)return showToast('Havola mavjud emas');
+  try{await navigator.clipboard.writeText(link);showToast('Havola nusxalandi!')}
+  catch(e){showToast('Nusxalash imkoni bo‘lmadi')}
+}
+
+/* ADMIN PANEL */
+function addPrizeEditor(prize={rank:adminPrizes.length+1,label:'',emojiId:''}){
+  const box=document.createElement('div');
+  box.className='prize-editor';
+  box.innerHTML=`
+    <div class="editor-head">
+      <b><svg class="ic ic-trophy" viewBox="0 0 24 24"><use href="#i-trophy"/></svg> Sovrin</b>
+      <button class="delete-btn" type="button">O‘chirish</button>
+    </div>
+    <div class="admin-row">
+      <div><label class="field-label">O‘RIN</label>
+        <input class="field rank-input" type="number" min="1" max="100" value="${esc(prize.rank)}">
+      </div>
+      <div><label class="field-label">SOVRIN NOMI</label>
+        <input class="field label-input" maxlength="100" placeholder="Masalan: 100 Stars" value="${esc(prize.label)}">
+      </div>
+    </div>
+    <label class="field-label">CUSTOM EMOJI ID (ixtiyoriy)</label>
+    <input class="field emoji-input" inputmode="numeric" placeholder="Masalan: 5258330865674494479" value="${esc(prize.emojiId||'')}">
+  `;
+  box.querySelector('.delete-btn').onclick=()=>box.remove();
+  $('prizeEditors').appendChild(box);
+}
+function collectPrizes(){
+  return [...$('prizeEditors').querySelectorAll('.prize-editor')].map(box=>({
+    rank:Number(box.querySelector('.rank-input').value),
+    label:box.querySelector('.label-input').value.trim(),
+    emojiId:box.querySelector('.emoji-input').value.trim()
+  }));
+}
+async function openAdmin(){
+  if(!data?.me?.isAdmin)return showToast('Admin ruxsati yo‘q');
+  try{
+    const result=await api('/api/admin/prizes');
+    adminPrizes=result.prizes||[];
+    $('prizeEditors').innerHTML='';
+    adminPrizes.forEach(p=>addPrizeEditor(p));
+    if(!adminPrizes.length)addPrizeEditor();
+    openPage('admin');
+  }catch(e){showToast(e.message)}
+}
+async function savePrizes(){
+  try{
+    const prizes=collectPrizes();
+    if(!prizes.length)return showToast('Kamida bitta sovrin kiriting');
+    const result=await api('/api/admin/prizes',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({prizes})
+    });
+    showToast('Sovrinlar saqlandi!');
+    await load();
+    openPage('profile');
+  }catch(e){showToast(e.message)}
+}
+
+/* PATCH 5 */
+const SKEY='konkurs_settings';
+let settings={haptic:true,anim:true};
+try{Object.assign(settings,JSON.parse(localStorage.getItem(SKEY)||'{}'))}catch(e){}
+function saveSettings(){try{localStorage.setItem(SKEY,JSON.stringify(settings))}catch(e){}}
+function applySettings(){
+  document.body.classList.toggle('noanim',!settings.anim);
+  $('setHaptic').checked=settings.haptic;$('setAnim').checked=settings.anim;
+}
+function buzz(){if(settings.haptic){try{tg&&tg.HapticFeedback&&tg.HapticFeedback.impactOccurred('light')}catch(e){}}}
+function showSub(name){
+  ['Main','Friends','How'].forEach(n=>$('sub'+n).classList.toggle('hidden',n.toLowerCase()!==name));
+  window.scrollTo(0,0);
+}
+function renderExtra(){
+  const me=data.me||{},list=data.leaderboard||[],my=Number(me.score)||0;
+  const box=$('progressBox');
+  if(!list.length){box.classList.add('hidden')}
+  else{
+    box.classList.remove('hidden');
+    const higher=list.map(u=>Number(u.score)||0).filter(s=>s>my);
+    if(!higher.length){
+      $('progressText').innerHTML=ico('trophy')+'Siz birinchisiz!';
+      $('progressBar').style.width='100%';
+    }else{
+      const next=Math.min.apply(null,higher);
+      $('progressText').innerHTML=ico('trophy')+'Keyingi o‘ringacha: <b>'+(next-my)+'</b> ta';
+      $('progressBar').style.width=Math.round(my/next*100)+'%';
+    }
+  }
+  $('menuFriendsBadge').textContent=(data.friends||[]).length;
+}
+const _render=render;
+render=function(){_render();renderExtra()};
+$('setHaptic').onchange=e=>{settings.haptic=e.target.checked;saveSettings();buzz()};
+$('setAnim').onchange=e=>{settings.anim=e.target.checked;saveSettings();applySettings()};
+document.querySelectorAll('.switch').forEach(sw=>{
+  sw.parentElement.onclick=e=>{if(e.target.tagName!=='INPUT')sw.querySelector('input').click()};
+});
+document.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>showSub(b.dataset.sub));
+$('goFriends').onclick=()=>showSub('friends');
+$('goHow').onclick=()=>showSub('how');
+$('refreshBtn').onclick=async()=>{await load();showToast('Yangilandi')};
+document.querySelectorAll('.friend-filter').forEach(b=>b.onclick=()=>{friendFilter=b.dataset.filter;renderFriends()});
+document.addEventListener('click',e=>{if(e.target.closest('button'))buzz()});
+applySettings();
+
+$('inviteBtn').onclick=invite;
+$('copyBtn').onclick=copyLink;
+$('adminOpen').onclick=openAdmin;
+$('addPrize').onclick=()=>addPrizeEditor();
+$('savePrizes').onclick=savePrizes;
+$('backProfile').onclick=()=>openPage('profile');
+
+load();
+setInterval(updateTimer,1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+</script>
+
+<script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+<script id="tg-emoji-renderer">
+if (!customElements.get('tg-emoji')) {
+  customElements.define('tg-emoji', class extends HTMLElement {
+    async connectedCallback() {
+      if (this.dataset.loaded) return;
+      this.dataset.loaded = '1';
+
+      const id = this.dataset.id;
+      if (!id) return;
+
+      try {
+        const base = '/api/emoji/' + encodeURIComponent(id);
+        const response = await fetch(base + '?meta=1');
+        if (!response.ok) throw new Error('Emoji topilmadi');
+
+        const info = await response.json();
+        let element;
+
+        if (info.type === 'tgs') {
+          element = document.createElement('lottie-player');
+          element.setAttribute('src', base);
+          element.setAttribute('background', 'transparent');
+          element.setAttribute('speed', '1');
+          element.setAttribute('loop', '');
+          element.setAttribute('autoplay', '');
+        } else if (info.type === 'video') {
+          element = document.createElement('video');
+          element.src = base;
+          element.autoplay = true;
+          element.loop = true;
+          element.muted = true;
+          element.playsInline = true;
+        } else {
+          element = document.createElement('img');
+          element.src = base;
+          element.alt = 'Emoji';
+        }
+
+        element.style.width = '19px';
+        element.style.height = '19px';
+        element.style.objectFit = 'contain';
+        element.style.display = 'inline-block';
+
+        this.replaceChildren(element);
+      } catch (error) {
+        console.warn('Emoji yuklanmadi:', id, error);
+      }
+    }
+  });
+}
+</script>
+</body>
+</html>

@@ -352,6 +352,38 @@ body{padding-top:calc(var(--tg-safe-area-inset-top,env(safe-area-inset-top,0px))
 .steps .step+.step{border-top:1px solid var(--line)}
 .steps .step b{font-size:15px}
 body.noanim *,body.noanim *:before,body.noanim *:after{animation:none!important;transition:none!important}
+/* ===== PATCH 6: full screen, kengroq ekran, taymer ===== */
+body{padding-top:calc(var(--ptop,0px) + 6px);padding-left:12px;padding-right:12px}
+.wrap{max-width:680px}
+.nav-inner{max-width:680px}
+.nav{bottom:max(12px,var(--pbot,0px))}
+
+.timer-card{
+  background:
+    radial-gradient(circle at 15% 0,#5a3bb855,transparent 55%),
+    radial-gradient(circle at 100% 100%,#f2c94c22,transparent 50%),
+    linear-gradient(145deg,#261b4a,#13101f);
+  border:1px solid #b79bff33;
+  box-shadow:0 18px 50px #7a56e833,inset 0 1px 0 #ffffff14;
+  padding:18px 14px 16px;
+}
+.timer-card:before{
+  content:"";position:absolute;inset:-70%;
+  background:conic-gradient(from 0deg,transparent 0,#9472ff26 12%,transparent 30%);
+  animation:spin 12s linear infinite;pointer-events:none;
+}
+.timer-label{font-size:11px;letter-spacing:1.4px;font-weight:800;color:#d9ccff}
+.timer-grid{gap:8px;margin-top:16px}
+.tbox{text-align:center;min-width:0}
+.ring{position:relative;width:100%;aspect-ratio:1;max-width:84px;margin:0 auto}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.ring circle{fill:none;stroke-width:5;stroke-linecap:round}
+.rt{stroke:#ffffff14}
+.rp{stroke:url(#tgrad);transition:stroke-dashoffset .9s linear;filter:drop-shadow(0 0 4px #9472ffaa)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:22px;font-weight:900;font-variant-numeric:tabular-nums;text-shadow:0 0 14px #9472ff88}
+.ring b.tick{animation:tickpop .4s ease}
+@keyframes tickpop{0%{transform:scale(1.3);color:#f2c94c}100%{transform:scale(1);color:#fff}}
+.tbox small{display:block;margin-top:9px;font-size:10px;letter-spacing:1.2px;color:#bcb2d5;font-weight:700}
 </style>
 </head>
 <body>
@@ -614,6 +646,31 @@ $('profileRank').textContent=rank;
   updateTimer();
 }
 
+/* PATCH 6 */
+function applyInsets(){
+  if(!tg)return;
+  const s=tg.safeAreaInset||{},c=tg.contentSafeAreaInset||{};
+  let top=(s.top||0)+(c.top||0);
+  if(tg.isFullscreen&&top<84)top=84;
+  const bot=(s.bottom||0)+(c.bottom||0);
+  const r=document.documentElement.style;
+  r.setProperty('--ptop',top+'px');
+  r.setProperty('--pbot',bot+'px');
+}
+if(tg){
+  ['safeAreaChanged','contentSafeAreaChanged','fullscreenChanged','fullscreenFailed','viewportChanged'].forEach(e=>{try{tg.onEvent(e,applyInsets)}catch(x){}});
+  applyInsets();setTimeout(applyInsets,300);setTimeout(applyInsets,1200);
+}
+
+let timerBuilt=false;
+const RING=2*Math.PI*30;
+const T_MAX=[30,24,60,60];
+function buildTimer(){
+  const names=['KUN','SOAT','DAQIQA','SONIYA'];
+  $('timerGrid').innerHTML='<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="tgrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2c94c"/><stop offset="1" stop-color="#9472ff"/></linearGradient></defs></svg>'+
+  names.map(n=>`<div class="tbox"><div class="ring"><svg viewBox="0 0 72 72"><circle class="rt" cx="36" cy="36" r="30"/><circle class="rp" cx="36" cy="36" r="30" stroke-dasharray="${RING}" stroke-dashoffset="${RING}"/></svg><b>--</b></div><small>${n}</small></div>`).join('');
+  timerBuilt=true;
+}
 function updateTimer(){
   if(!endMs||isNaN(endMs))return;
   const left=Math.max(0,endMs-Date.now());
@@ -624,21 +681,25 @@ function updateTimer(){
   }
   $('timerFinished').classList.add('hidden');
   $('timerGrid').classList.remove('hidden');
-
-  const values=[
+  if(!timerBuilt)buildTimer();
+  const v=[
     Math.floor(left/86400000),
     Math.floor(left%86400000/3600000),
     Math.floor(left%3600000/60000),
     Math.floor(left%60000/1000)
   ];
-  const labels=['KUN','SOAT','DAQIQA','SONIYA'];
-  $('timerGrid').innerHTML=values.map((v,i)=>`
-    <div class="time-box">
-      <div class="time-number">${String(v).padStart(i===0?1:2,'0')}</div>
-      <small>${labels[i]}</small>
-    </div>
-  `).join('');
+  document.querySelectorAll('.tbox').forEach((el,i)=>{
+    const b=el.querySelector('b');
+    const t=String(v[i]).padStart(i===0?1:2,'0');
+    if(b.textContent!==t){
+      b.textContent=t;
+      b.classList.remove('tick');void b.offsetWidth;b.classList.add('tick');
+    }
+    const frac=Math.min(1,v[i]/T_MAX[i]);
+    el.querySelector('.rp').style.strokeDashoffset=RING*(1-frac);
+  });
 }
+
 
 async function api(path,options={}){
   const response=await fetch(path,{

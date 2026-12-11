@@ -58,6 +58,7 @@ function loadData() {
     return {
       users: parsed.users || {},
       pendingRefs: parsed.pendingRefs || {},
+      pendingMeta: parsed.pendingMeta || {},
       prizes: Array.isArray(parsed.prizes) ? parsed.prizes : PRIZES.map((p, i) => ({
         rank: i + 1,
         label: p.type === 'premium' ? 'Telegram Premium ' + (p.label || '') : p.amount + ' Stars',
@@ -72,6 +73,7 @@ function loadData() {
     return {
       users: {},
       pendingRefs: {},
+      pendingMeta: {},
       prizes: PRIZES.map((p, i) => ({
         rank: i + 1,
         label: p.type === 'premium' ? 'Telegram Premium ' + (p.label || '') : p.amount + ' Stars',
@@ -86,6 +88,7 @@ function loadData() {
 }
 
 let db = loadData();
+if (!db.pendingMeta) db.pendingMeta = {};
 
 // 30 kunlik muddatga bir martalik o'tish
 if (db.durationVersion !== 1) {
@@ -172,29 +175,35 @@ async function refreshReferralStatuses() {
 
 function getFriendsData(referrerId) {
   const friends = [];
+  const av = id => '/api/avatar/' + encodeURIComponent(String(id));
 
   for (const user of Object.values(db.users)) {
     if (String(user.referrerId) !== String(referrerId)) continue;
-
     friends.push({
       id: String(user.id),
       name: user.name || 'Foydalanuvchi',
-      photo: '/api/avatar/' + encodeURIComponent(String(user.id)),
+      username: user.username || '',
+      photo: av(user.id),
+      joinedAt: user.joinedAt || null,
       status: user.channelActive === false ? 'left' : 'confirmed'
     });
   }
 
   for (const [id, refId] of Object.entries(db.pendingRefs || {})) {
     if (String(refId) === String(referrerId) && !db.users[id]) {
+      const meta = (db.pendingMeta || {})[id] || {};
       friends.push({
         id,
-        name: 'Kutilayotgan foydalanuvchi',
-        photo: null,
+        name: meta.name || 'Kutilayotgan foydalanuvchi',
+        username: meta.username || '',
+        photo: av(id),
+        joinedAt: meta.at || null,
         status: 'pending'
       });
     }
   }
 
+  friends.sort((x, y) => new Date(y.joinedAt || 0) - new Date(x.joinedAt || 0));
   return friends;
 }
 
@@ -203,8 +212,8 @@ function registerUser(from, refId = null) {
 
   // Oldin qatnashgan bo'lsa qayta hisoblamaymiz
   if (db.users[id]) {
-    db.users[id].name =
-      from.first_name || db.users[id].name;
+    db.users[id].name = from.first_name || db.users[id].name;
+    db.users[id].username = from.username || db.users[id].username || '';
 
     saveData();
     return false;
@@ -226,11 +235,13 @@ function registerUser(from, refId = null) {
     id,
     name: from.first_name || 'Foydalanuvchi',
     referrerId: validRef,
+    username: from.username || '',
     channelActive: true,
     joinedAt: new Date().toISOString()
   };
 
   delete db.pendingRefs[id];
+  if (db.pendingMeta) delete db.pendingMeta[id];
 
   saveData();
   return true;
@@ -352,6 +363,7 @@ bot.start(async ctx => {
   // Referalni obuna tekshirilguncha saqlash
   if (!db.users[userId] && refId) {
     db.pendingRefs[userId] = refId;
+    db.pendingMeta[userId] = { name: ctx.from.first_name || '', username: ctx.from.username || '', at: new Date().toISOString() };
     saveData();
   }
 

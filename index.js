@@ -47,7 +47,7 @@ const PRIZES = [
   { type: 'stars', amount: 10 }
 ];
 
-const CONTEST_DURATION = 30 * 86400000;
+const CONTEST_DURATION = 7 * 86400000;
 
 // ================= MA'LUMOTLAR =================
 
@@ -91,9 +91,9 @@ let db = loadData();
 if (!db.pendingMeta) db.pendingMeta = {};
 
 // 30 kunlik muddatga bir martalik o'tish
-if (db.durationVersion !== 1) {
+if (db.durationVersion !== 2) {
   db.ends_at = new Date(Date.now() + CONTEST_DURATION).toISOString();
-  db.durationVersion = 1;
+  db.durationVersion = 2;
 }
 
 if (!Array.isArray(db.prizes)) db.prizes = [];
@@ -705,7 +705,8 @@ app.get('/api/contest', async (req, res) => {
   res.json({
     prizes: db.prizes || [],
     ends_at: db.ends_at,
-    leaderboard: leaderboard.slice(0, 100),
+    leaderboard: leaderboard.slice(0, 30),
+    total: leaderboard.length,
     friends,
     friendStats,
     me: {
@@ -715,6 +716,7 @@ app.get('/api/contest', async (req, res) => {
       score: getScore(myId),
       rank: myPosition + 1,
       isAdmin: isAdmin(myId),
+      prize: (db.prizes || []).find(p => Number(p.rank) === myPosition + 1) || null,
       link: `https://t.me/${bot.botInfo.username}?start=ref_${myId}`
     }
   });

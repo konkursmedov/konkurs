@@ -422,6 +422,67 @@ body{padding-top:calc(var(--ptop,0px) + 6px);padding-left:12px;padding-right:12p
 .left-banner{display:flex;gap:10px;align-items:flex-start;padding:12px 13px;margin:0 0 6px;border-radius:14px;background:#3a2226;border:1px solid #ff9c9c33;color:#ffc4c4;font-size:12px;line-height:1.5}
 .left-banner .ic{width:18px;height:18px;flex:none;margin-top:1px;animation:none}
 .recent{margin-top:12px}
+/* ===== PATCH 8 ===== */
+.timer-card{--fw:clamp(24px,7.6vw,34px);--fh:clamp(38px,11.4vw,52px)}
+.timer-grid{display:flex;justify-content:center;align-items:flex-start;gap:4px;margin-top:16px}
+.fgrp{text-align:center}
+.fpair{display:flex;gap:3px}
+.fgrp small{display:block;margin-top:9px;font-size:9.5px;letter-spacing:1.2px;color:#bcb2d5;font-weight:700}
+.fcolon{height:var(--fh);width:8px;display:grid;place-items:center;font-size:22px;font-weight:900;color:#9472ff;animation:blink 1s ease-in-out infinite;padding-bottom:3px}
+.fd{position:relative;width:var(--fw);height:var(--fh);perspective:260px;font-weight:900;font-variant-numeric:tabular-nums}
+.fd>div{position:absolute;left:0;right:0;height:50%;overflow:hidden;border:1px solid #ffffff1a}
+.fd .fd-top,.fd .fd-ft{top:0;border-radius:8px 8px 0 0;border-bottom:0;background:linear-gradient(180deg,#3d3168,#2d2450)}
+.fd .fd-bot,.fd .fd-fb{bottom:0;border-radius:0 0 8px 8px;border-top:0;background:linear-gradient(180deg,#261e44,#1b1532)}
+.fd .fd-ft{transform-origin:50% 100%;backface-visibility:hidden;z-index:2}
+.fd .fd-fb{transform-origin:50% 0;backface-visibility:hidden;z-index:2}
+.fd span{position:absolute;left:0;right:0;height:200%;display:flex;align-items:center;justify-content:center;font-size:calc(var(--fh)*.62);color:#fff;text-shadow:0 0 12px #9472ffaa}
+.fd-top span,.fd-ft span{top:0}
+.fd-bot span,.fd-fb span{top:-100%}
+.fd:after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:#000000aa;z-index:5;box-shadow:0 1px 0 #ffffff14}
+.fd .fd-ft,.fd .fd-fb{display:none}
+.fd.go .fd-ft{display:block;animation:ftop .28s ease-in forwards}
+.fd.go .fd-fb{display:block;transform:rotateX(90deg);animation:fbot .28s .28s ease-out forwards}
+@keyframes ftop{to{transform:rotateX(-90deg)}}
+@keyframes fbot{to{transform:rotateX(0)}}
+.week-bar{position:relative;z-index:1;height:8px;border-radius:8px;background:#ffffff14;margin-top:18px}
+.week-bar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:8px;background:linear-gradient(90deg,#9472ff,#f2c94c);transition:width 1s linear}
+.week-bar b{position:absolute;top:50%;left:0;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;box-shadow:0 0 12px #f2c94c,0 0 0 4px #f2c94c33;transition:left 1s linear;animation:dotpulse 1.8s ease-in-out infinite}
+@keyframes dotpulse{50%{box-shadow:0 0 18px #f2c94c,0 0 0 8px #f2c94c11}}
+.week-note{position:relative;z-index:1;display:flex;justify-content:space-between;font-size:11px;color:#bcb2d5;margin-top:10px}
+
+.rank-gap{display:flex;justify-content:center;gap:5px;padding:2px 0 6px}
+.rank-gap i{width:5px;height:5px;border-radius:50%;background:#6f6a7c}
+.mc{display:flex;align-items:center;gap:13px;padding:13px 15px;background:linear-gradient(90deg,#9472ff26,transparent);box-shadow:inset 3px 0 0 var(--purple)}
+.mc .rank{color:#cbbaff}
+.me-sub{font-size:12px;color:#bcaaff;margin-top:5px}
+
+.level-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:20px;background:linear-gradient(135deg,#f7d56a2e,#9472ff33);border:1px solid #f2c94c44;color:#f7d56a;font-size:12px;font-weight:800}
+.level-badge .ic{width:16px;height:16px;color:inherit;animation:none}
+.p-mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.chip{border:1px solid #ffffff12;border-radius:15px;padding:11px 4px;background:#ffffff08;color:var(--text);font-family:inherit;text-align:center}
+.chip .ic{width:17px;height:17px}
+.chip b{display:block;font-size:20px;margin-top:4px}
+.chip small{display:block;color:var(--muted);font-size:9.5px;margin-top:2px}
+.ch-confirmed .ic{color:#6ee7a2}
+.ch-pending .ic{color:#ffd477}
+.ch-left .ic{color:#ff9999}
+.prize-card{position:relative;overflow:hidden;display:flex;align-items:center;gap:13px;padding:14px;margin:14px 0 4px;border-radius:20px;background:linear-gradient(135deg,#4a3a12,#2a2210 60%,#1d1a2a);border:1px solid #f2c94c40;box-shadow:0 10px 30px #f2c94c14}
+.prize-card:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,#ffffff22 50%,transparent 60%);background-size:260% 100%;animation:shine 5s ease-in-out infinite;pointer-events:none}
+.pc-ico{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(135deg,#f7d56a,#e0a82e);flex:none;box-shadow:inset 0 1px 0 #ffffff66}
+.pc-ico .ic{width:26px;height:26px;color:#3a2a00}
+.pc-info small{display:block;color:#d9c27a;font-size:11px;font-weight:700;letter-spacing:.4px;margin-bottom:4px}
+.pc-info .prize-line{font-size:16px;margin-top:0}
+.ach{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:14px 8px;text-align:center}
+.ach-c{width:46px;height:46px;margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;background:#ffffff0d;color:#6f6a7c;border:1px solid #ffffff12}
+.ach-c .ic{width:22px;height:22px;color:inherit;animation:none}
+.ach-i b{font-size:12px;color:#8d88a0}
+.ach-i.on .ach-c{background:radial-gradient(circle at 30% 25%,#ffffff55,transparent 40%),linear-gradient(135deg,#f7d56a,#e0a82e);color:#3a2a00;border-color:#f2c94c;box-shadow:0 0 16px #f2c94c66}
+.ach-i.on b{color:#f2c94c}
+.empty-friends{text-align:center;padding:26px 15px;margin-top:14px}
+.empty-friends .ic{width:34px;height:34px;display:block;margin:0 auto 10px}
+.empty-friends b{display:block;font-size:15px}
+.empty-friends small{color:var(--muted);font-size:12px}
+.more{width:100%;margin-top:8px;padding:10px;border:0;border-radius:12px;background:#2b2342;color:#cbbaff;font-weight:700;font-family:inherit}
 </style>
 </head>
 <body>
@@ -443,11 +504,13 @@ body{padding-top:calc(var(--ptop,0px) + 6px);padding-left:12px;padding-right:12p
       <div class="time-box"><div class="time-number">--</div><small>DAQIQA</small></div>
       <div class="time-box"><div class="time-number">--</div><small>SONIYA</small></div>
     </div>
+    <div class="week-bar"><i id="weekFill"></i><b id="weekDot"></b></div>
+    <div class="week-note"><span>Konkurs 1 hafta</span><span id="weekEnd"></span></div>
     <div id="timerFinished" class="timer-finished hidden"><svg class="ic ic-flag" viewBox="0 0 24 24"><use href="#i-flag"/></svg> Konkurs yakunlandi</div>
   </div>
 
   <section id="ratingPage">
-    <div class="section-title"><svg class="ic ic-trophy" viewBox="0 0 24 24"><use href="#i-trophy"/></svg> Ishtirokchilar reytingi</div>
+    <div class="section-title"><svg class="ic ic-trophy" viewBox="0 0 24 24"><use href="#i-trophy"/></svg> Top 30 reyting</div>
     <div class="card board" id="board">
       <div class="empty">Reyting yuklanmoqda...</div>
     </div>
@@ -460,10 +523,12 @@ body{padding-top:calc(var(--ptop,0px) + 6px);padding-left:12px;padding-right:12p
         <div class="p-banner"></div>
         <div class="p-ring"><div class="avatar" id="profileAvatar">?</div></div>
         <h2 id="profileName">Yuklanmoqda...</h2>
+        <div class="level-badge" id="levelBadge"></div>
         <div class="p-stats">
           <div class="p-stat"><div class="p-ico gold"><svg class="ic ic-trophy" viewBox="0 0 24 24"><use href="#i-trophy"/></svg></div><b id="profileRank">–</b><small>O‘rin</small></div>
           <div class="p-stat"><div class="p-ico green"><svg class="ic ic-users" viewBox="0 0 24 24"><use href="#i-users"/></svg></div><b id="profileScore">0</b><small>Do‘stlar</small></div>
         </div>
+        <div class="p-mini" id="pMini"></div>
         <div class="progress hidden" id="progressBox">
           <div class="progress-text" id="progressText"></div>
           <div class="progress-track"><i id="progressBar"></i></div>
@@ -475,6 +540,7 @@ body{padding-top:calc(var(--ptop,0px) + 6px);padding-left:12px;padding-right:12p
         <button class="act" id="copyBtn"><svg class="ic ic-copy" viewBox="0 0 24 24"><use href="#i-copy"/></svg><span>Nusxalash</span></button>
       </div>
       <div class="linkpill" id="refLink">...</div>
+      <div id="extraBox"></div>
       <div id="recentBox"></div>
 
       <div class="menu">
@@ -688,43 +754,62 @@ if(tg){
   applyInsets();setTimeout(applyInsets,300);setTimeout(applyInsets,1200);
 }
 
-let timerBuilt=false;
-const RING=2*Math.PI*30;
-const T_MAX=[30,24,60,60];
+const WEEK=7*86400000;
+let clockBuilt=false,clockFirst=true;
+function fdHTML(){return '<div class="fd"><div class="fd-top"><span>0</span></div><div class="fd-bot"><span>0</span></div><div class="fd-ft"><span>0</span></div><div class="fd-fb"><span>0</span></div></div>'}
 function buildTimer(){
   const names=['KUN','SOAT','DAQIQA','SONIYA'];
-  $('timerGrid').innerHTML='<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="tgrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2c94c"/><stop offset="1" stop-color="#9472ff"/></linearGradient></defs></svg>'+
-  names.map(n=>`<div class="tbox"><div class="ring"><svg viewBox="0 0 72 72"><circle class="rt" cx="36" cy="36" r="30"/><circle class="rp" cx="36" cy="36" r="30" stroke-dasharray="${RING}" stroke-dashoffset="${RING}"/></svg><b>--</b></div><small>${n}</small></div>`).join('');
-  timerBuilt=true;
+  $('timerGrid').innerHTML=names.map((n,i)=>(i?'<div class="fcolon">:</div>':'')+'<div class="fgrp"><div class="fpair">'+fdHTML()+fdHTML()+'</div><small>'+n+'</small></div>').join('');
+  clockBuilt=true;
+}
+function setDigit(el,v,animate){
+  const old=el.dataset.v;
+  if(old===v)return;
+  el.dataset.v=v;
+  const q=s=>el.querySelector(s+' span');
+  if(!animate||old===undefined){['.fd-top','.fd-bot','.fd-ft','.fd-fb'].forEach(s=>{q(s).textContent=v});return}
+  q('.fd-top').textContent=v;q('.fd-bot').textContent=old;
+  q('.fd-ft').textContent=old;q('.fd-fb').textContent=v;
+  el.classList.remove('go');void el.offsetWidth;el.classList.add('go');
+  clearTimeout(el._t);
+  el._t=setTimeout(()=>{q('.fd-bot').textContent=v;el.classList.remove('go')},580);
 }
 function updateTimer(){
   if(!endMs||isNaN(endMs))return;
   const left=Math.max(0,endMs-Date.now());
+  const wb=document.querySelector('.week-bar'),wn=document.querySelector('.week-note');
   if(left<=0){
     $('timerGrid').classList.add('hidden');
     $('timerFinished').classList.remove('hidden');
+    if(wb)wb.classList.add('hidden');
+    if(wn)wn.classList.add('hidden');
     return;
   }
   $('timerFinished').classList.add('hidden');
   $('timerGrid').classList.remove('hidden');
-  if(!timerBuilt)buildTimer();
-  const v=[
+  if(wb)wb.classList.remove('hidden');
+  if(wn)wn.classList.remove('hidden');
+  if(!clockBuilt)buildTimer();
+  const vals=[
     Math.floor(left/86400000),
     Math.floor(left%86400000/3600000),
     Math.floor(left%3600000/60000),
     Math.floor(left%60000/1000)
   ];
-  document.querySelectorAll('.tbox').forEach((el,i)=>{
-    const b=el.querySelector('b');
-    const t=String(v[i]).padStart(i===0?1:2,'0');
-    if(b.textContent!==t){
-      b.textContent=t;
-      b.classList.remove('tick');void b.offsetWidth;b.classList.add('tick');
-    }
-    const frac=Math.min(1,v[i]/T_MAX[i]);
-    el.querySelector('.rp').style.strokeDashoffset=RING*(1-frac);
+  const groups=document.querySelectorAll('.fgrp');
+  vals.forEach((v,i)=>{
+    const s=String(v).padStart(2,'0'),ds=groups[i].querySelectorAll('.fd');
+    setDigit(ds[0],s.charAt(0),!clockFirst);
+    setDigit(ds[1],s.charAt(1),!clockFirst);
   });
+  clockFirst=false;
+  const frac=Math.min(1,Math.max(0,1-left/WEEK));
+  const wf=$('weekFill'),wd=$('weekDot'),we=$('weekEnd');
+  if(wf)wf.style.width=(frac*100)+'%';
+  if(wd)wd.style.left=(frac*100)+'%';
+  if(we&&typeof fmtDate==='function')we.textContent='Tugash: '+fmtDate(endMs);
 }
+
 
 
 async function api(path,options={}){
@@ -879,6 +964,66 @@ $('refreshBtn').onclick=async()=>{await load();showToast('Yangilandi')};
 document.querySelectorAll('.friend-filter').forEach(b=>b.onclick=()=>{friendFilter=b.dataset.filter;renderFriends()});
 document.addEventListener('click',e=>{if(e.target.closest('button'))buzz()});
 applySettings();
+
+/* PATCH 8 */
+const LEVELS=[[0,'Yangi','user'],[1,'Faol','users'],[5,'Yulduz','star'],[15,'Chempion','trophy'],[30,'Afsona','diamond']];
+const ACH=[[1,'userplus'],[5,'users'],[10,'star'],[25,'medal'],[50,'trophy']];
+function openFriends(f){friendFilter=f;renderFriends();showSub('friends')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)openFriends(b.dataset.open)});
+
+function renderProfileExtra(){
+  if(!$('levelBadge')||!$('pMini')||!$('extraBox'))return;
+  const me=data.me||{},st=data.friendStats||{};
+  const n=st.confirmed!==undefined?st.confirmed:(Number(me.score)||0);
+  let k=0;LEVELS.forEach((l,i)=>{if(n>=l[0])k=i});
+  $('levelBadge').innerHTML=ico(LEVELS[k][2])+'<span>'+LEVELS[k][1]+'</span>';
+  const rl=$('profileRank').nextElementSibling;
+  if(rl)rl.textContent=data.total?('O‘rin · '+data.total+' dan'):'O‘rin';
+  const chips=[['check','confirmed','Tasdiqlangan',st.confirmed],['clock','pending','Kutilmoqda',st.pending],['exit','left','Chiqib ketgan',st.left]];
+  $('pMini').innerHTML=chips.map(c=>'<button class="chip ch-'+c[1]+'" data-open="'+c[1]+'">'+ico(c[0])+'<b>'+(c[3]||0)+'</b><small>'+c[2]+'</small></button>').join('');
+  const pz=me.prize;
+  const maxRank=Math.max(0,...(data.prizes||[]).map(p=>Number(p.rank)||0));
+  const pinfo=(pz&&pz.label)?prizeHTML(pz):'<div class="no-prize">'+(maxRank?('Sovrin uchun top '+maxRank+' ga kiring'):'Sovrinlar hali belgilanmagan')+'</div>';
+  const ach='<div class="menu-title">Yutuqlar</div><div class="card ach">'+ACH.map(a=>'<div class="ach-i'+(n>=a[0]?' on':'')+'"><div class="ach-c">'+ico(a[1])+'</div><b>'+a[0]+'</b></div>').join('')+'</div>';
+  $('extraBox').innerHTML='<div class="prize-card"><div class="pc-ico">'+ico('gift')+'</div><div class="pc-info"><small>Hozirgi sovrinim</small>'+pinfo+'</div></div>'+ach;
+}
+
+renderRecent=function(){
+  const box=$('recentBox');if(!box||!data)return;
+  const all=data.friends||[];
+  const pend=all.filter(f=>f.status==='pending');
+  const rest=all.filter(f=>f.status!=='pending').slice(0,3);
+  let html='';
+  if(!all.length){
+    html='<div class="card empty-friends">'+ico('users')+'<b>Do‘stlaringizni taklif qiling</b><small>Havolani ulashing va ball to‘plang</small></div>';
+  }
+  if(pend.length){
+    html+='<div class="menu-title">Kutilmoqda · '+pend.length+'</div><div class="card friends-list recent">'+pend.slice(0,3).map(friendRowHTML).join('')+(pend.length>3?'<button class="more" data-open="pending">Hammasi</button>':'')+'</div>';
+  }
+  if(rest.length){
+    html+='<div class="menu-title">Oxirgi qo‘shilganlar</div><div class="card friends-list recent">'+rest.map(friendRowHTML).join('')+'</div>';
+  }
+  box.innerHTML=html;
+};
+
+function renderMeCard(){
+  const old=$('meCard');if(old)old.remove();
+  const me=data.me||{},list=data.leaderboard||[];
+  const r=Number(me.rank)||0;
+  if(!list.length||!r||r<=list.length)return;
+  const last=list[list.length-1];
+  const sc=Number(me.score)||0,ls=Number(last.score)||0;
+  const need=Math.max(1,ls-sc+(Number(me.id)<Number(last.id)?0:1));
+  const el=document.createElement('div');el.id='meCard';
+  el.innerHTML='<div class="rank-gap"><i></i><i></i><i></i></div>'+
+    '<div class="mc"><div class="rank">'+r+'</div><div class="avatar">'+avatarHTML(me)+'</div>'+
+    '<div class="info"><div class="name">'+esc(me.name||'Siz')+'</div><div class="me-sub">Top '+list.length+' ga yana '+need+' ta</div></div>'+
+    '<div class="score">'+sc+'</div></div>';
+  $('board').appendChild(el);
+}
+
+const _render8=render;
+render=function(){_render8();renderProfileExtra();renderMeCard()};
 
 $('inviteBtn').onclick=invite;
 $('copyBtn').onclick=copyLink;

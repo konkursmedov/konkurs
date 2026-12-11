@@ -331,8 +331,8 @@ async function showSubscription(ctx, edit = false) {
   );
 }
 
-async function showContest(ctx, edit = false) {
-  const text =
+async function showContest(ctx, edit = false, returning = false) {
+  const text = returning ? '🏆 Konkursga qaytganingiz bilan!\n\nReyting va do‘stlaringizni ko‘rish uchun tugmani bosing.' :
     '🎉 OBUNA TASDIQLANDI!\n\n' +
     'Konkursga xush kelibsiz!\n\n' +
     'Do‘stlaringizni taklif qiling va ball to‘plang.\n\n' +
@@ -376,9 +376,9 @@ bot.start(async ctx => {
 
   const savedRef = db.pendingRefs[userId] || refId;
 
-  registerUser(ctx.from, savedRef);
+  const isNew = registerUser(ctx.from, savedRef);
 
-  return showContest(ctx);
+  return showContest(ctx, false, !isNew);
 });
 
 // ================= OBUNANI QAYTA TEKSHIRISH =================

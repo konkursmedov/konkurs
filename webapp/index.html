@@ -310,10 +310,52 @@ body{
 body{padding-top:calc(var(--tg-safe-area-inset-top,env(safe-area-inset-top,0px)) + var(--tg-content-safe-area-inset-top,0px))}
 .nav{bottom:max(12px,var(--tg-safe-area-inset-bottom,0px),env(safe-area-inset-bottom,0px))}
 .header{padding-top:12px}
+
+/* ===== PATCH 5: profil menyusi ===== */
+.menu{background:linear-gradient(160deg,#211f2b,#18171e);border:1px solid #ffffff14;border-radius:20px;margin:14px 0;overflow:hidden;box-shadow:0 10px 30px #0006}
+.menu:not(:has(.menu-row:not(.hidden))){display:none}
+.menu-row{width:100%;display:flex;align-items:center;gap:13px;padding:13px 15px;background:none;border:0;color:var(--text);font-size:15px;font-weight:700;text-align:left;position:relative;font-family:inherit}
+.menu-row+.menu-row:before{content:"";position:absolute;top:0;left:64px;right:0;height:1px;background:var(--line)}
+.menu-row:active{background:#ffffff0a}
+.mi{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;flex:none}
+.mi .ic{width:20px;height:20px;color:#fff;animation:none}
+.c-purple{background:linear-gradient(135deg,#a58aff,#7a56e8)}
+.c-blue{background:linear-gradient(135deg,#5ab8ff,#3a7be0)}
+.c-green{background:linear-gradient(135deg,#5be3a0,#2fb877)}
+.c-pink{background:linear-gradient(135deg,#ff8fb8,#e0538a)}
+.c-gold{background:linear-gradient(135deg,#f7d56a,#e0a82e)}
+.ml{flex:1}
+.mb{background:#ffffff14;color:#cbbaff;border-radius:12px;padding:3px 9px;font-size:12px;font-weight:800}
+.menu-row>.ic{width:18px;height:18px;color:#6f6a7c;animation:none}
+.menu-title{font-size:12px;color:var(--muted);margin:22px 6px -6px;font-weight:700;letter-spacing:.7px;text-transform:uppercase}
+.switch{position:relative;width:46px;height:28px;flex:none}
+.switch input{opacity:0;position:absolute;inset:0;width:100%;height:100%;margin:0;z-index:2}
+.switch i{position:absolute;inset:0;border-radius:20px;background:#3a3548;transition:.2s}
+.switch i:before{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;border-radius:50%;background:#fff;transition:.2s}
+.switch input:checked+i{background:linear-gradient(135deg,#a58aff,#7a56e8)}
+.switch input:checked+i:before{transform:translateX(18px)}
+.actions{display:grid;grid-template-columns:1.4fr 1fr;gap:10px;margin-top:14px}
+.act{display:flex;align-items:center;justify-content:center;gap:8px;padding:15px 10px;border:0;border-radius:16px;background:#2b2342;color:#d4c7ff;font-size:14px;font-weight:800;font-family:inherit}
+.act.primary{background:linear-gradient(135deg,#a58aff,#7a56e8);color:#fff;box-shadow:0 8px 20px #7a56e844}
+.act .ic{width:19px;height:19px;color:inherit;animation:none}
+.act:active{transform:scale(.97)}
+.linkpill{margin-top:10px;padding:11px 14px;border-radius:14px;background:#110e20;border:1px dashed #63518e;color:#a99ad6;font-size:11px;font-family:ui-monospace,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+.progress{margin-top:18px;text-align:left}
+.progress-text{font-size:12px;color:#c9baff;display:flex;align-items:center;gap:6px;font-weight:700}
+.progress-text .ic{width:15px;height:15px}
+.progress-track{height:9px;border-radius:9px;background:#ffffff12;margin-top:9px;overflow:hidden}
+.progress-track i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,#9472ff,#f2c94c);transition:width .8s ease}
+.sub-head{display:flex;align-items:center;gap:12px;font-size:19px;font-weight:850;margin:21px 3px 14px}
+.sub-back{width:38px;height:38px;border-radius:12px;border:0;background:#2b2342;color:#d4c7ff;display:grid;place-items:center}
+.sub-back .ic{width:20px;height:20px;animation:none;color:inherit}
+.steps .step{display:flex;gap:13px;align-items:center;padding:13px 2px}
+.steps .step+.step{border-top:1px solid var(--line)}
+.steps .step b{font-size:15px}
+body.noanim *,body.noanim *:before,body.noanim *:after{animation:none!important;transition:none!important}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17.5 14.2c2.7.3 4.5 2 4.5 4.8"/></symbol><symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9"/></symbol><symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 3 3 5-6"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol id="i-exit" viewBox="0 0 24 24"><path d="M10 3H5a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h5M16 8l4 4-4 4M20 12H9"/></symbol><symbol id="i-userplus" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6M19 8v6M16 11h6"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l4 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></symbol><symbol id="i-gift" viewBox="0 0 24 24"><path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14"/><path d="M12 7C9 7 8 3.5 10 3.5S12 7 12 7ZM12 7c3 0 4-3.5 2-3.5S12 7 12 7Z"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-medal" viewBox="0 0 24 24"><path d="M8 3l4 7 4-7"/><circle cx="12" cy="15" r="6" fill="currentColor" fill-opacity=".25"/><path d="m12 12.2.9 1.9 2.1.3-1.5 1.5.4 2.1-1.9-1-1.9 1 .4-2.1L9 14.4l2.1-.3Z" fill="currentColor"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17.5 14.2c2.7.3 4.5 2 4.5 4.8"/></symbol><symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9"/></symbol><symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 3 3 5-6"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol id="i-exit" viewBox="0 0 24 24"><path d="M10 3H5a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h5M16 8l4 4-4 4M20 12H9"/></symbol><symbol id="i-userplus" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6M19 8v6M16 11h6"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l4 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></symbol><symbol id="i-gift" viewBox="0 0 24 24"><path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14"/><path d="M12 7C9 7 8 3.5 10 3.5S12 7 12 7ZM12 7c3 0 4-3.5 2-3.5S12 7 12 7Z"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-medal" viewBox="0 0 24 24"><path d="M8 3l4 7 4-7"/><circle cx="12" cy="15" r="6" fill="currentColor" fill-opacity=".25"/><path d="m12 12.2.9 1.9 2.1.3-1.5 1.5.4 2.1-1.9-1-1.9 1 .4-2.1L9 14.4l2.1-.3Z" fill="currentColor"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol><symbol id="i-vibrate" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="18" rx="2"/><path d="M4 8v8M20 8v8M1.5 10.5v3M22.5 10.5v3"/></symbol><symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.5-3.5M4 4v4h4M4 13a8 8 0 0 0 14.5 3.5M20 20v-4h-4"/></symbol><symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6"/></symbol></svg>
 
 <div class="floaters" aria-hidden="true">
   <svg class="float" viewBox="0 0 48 48" fill="none">
@@ -357,58 +399,69 @@ body{padding-top:calc(var(--tg-safe-area-inset-top,env(safe-area-inset-top,0px))
 
   
   <section id="profilePage" class="hidden">
-    <div class="section-title"><svg class="ic ic-user" viewBox="0 0 24 24"><use href="#i-user"/></svg> Mening profilim</div>
-
-    <div class="card profile-top">
-      <div class="p-banner"></div>
-      <div class="p-ring"><div class="avatar" id="profileAvatar">?</div></div>
-      <h2 id="profileName">Yuklanmoqda...</h2>
-      <div class="p-badge"><svg class="ic ic-user" viewBox="0 0 24 24"><use href="#i-user"/></svg> Telegram ishtirokchisi</div>
-      <div class="p-stats">
-        <div class="p-stat"><div class="p-ico gold"><svg class="ic ic-trophy" viewBox="0 0 24 24"><use href="#i-trophy"/></svg></div><b id="profileRank">–</b><small>Reytingdagi o‘rin</small></div>
-        <div class="p-stat"><div class="p-ico green"><svg class="ic ic-check" viewBox="0 0 24 24"><use href="#i-check"/></svg></div><b id="profileScore">0</b><small>Tasdiqlangan do‘stlar</small></div>
-      </div>
-      <button id="adminOpen" class="admin-button hidden"><svg class="ic ic-gear" viewBox="0 0 24 24"><use href="#i-gear"/></svg> ADMIN PANEL</button>
-    </div>
-
-    <div class="section-title"><svg class="ic ic-users" viewBox="0 0 24 24"><use href="#i-users"/></svg> Taklif qilgan do‘stlarim</div>
-
-    <div class="card referral-card">
-      <div class="stats referral-stats">
-        <div class="stat">
-          <b id="confirmedCount">0</b>
-          <small><svg class="ic ic-check" viewBox="0 0 24 24"><use href="#i-check"/></svg> Tasdiqlangan</small>
+    <div id="subMain">
+      <div class="card profile-top">
+        <div class="p-banner"></div>
+        <div class="p-ring"><div class="avatar" id="profileAvatar">?</div></div>
+        <h2 id="profileName">Yuklanmoqda...</h2>
+        <div class="p-stats">
+          <div class="p-stat"><div class="p-ico gold"><svg class="ic ic-trophy" viewBox="0 0 24 24"><use href="#i-trophy"/></svg></div><b id="profileRank">–</b><small>O‘rin</small></div>
+          <div class="p-stat"><div class="p-ico green"><svg class="ic ic-users" viewBox="0 0 24 24"><use href="#i-users"/></svg></div><b id="profileScore">0</b><small>Do‘stlar</small></div>
         </div>
-        <div class="stat">
-          <b id="pendingCount">0</b>
-          <small><svg class="ic ic-clock" viewBox="0 0 24 24"><use href="#i-clock"/></svg> Kutilmoqda</small>
-        </div>
-        <div class="stat">
-          <b id="leftCount">0</b>
-          <small><svg class="ic ic-exit" viewBox="0 0 24 24"><use href="#i-exit"/></svg> Tark etgan</small>
+        <div class="progress hidden" id="progressBox">
+          <div class="progress-text" id="progressText"></div>
+          <div class="progress-track"><i id="progressBar"></i></div>
         </div>
       </div>
 
-      <div class="referral-title">Do‘stlaringizni taklif qiling!</div>
-      <p class="referral-description">
-        Maxsus havolangizni ulashing. Do‘stlaringiz bot orqali konkursga qo‘shilib,
-        kanalga obuna bo‘lsa, tasdiqlangan hisoblanadi.
-      </p>
+      <div class="actions">
+        <button class="act primary" id="inviteBtn"><svg class="ic ic-share" viewBox="0 0 24 24"><use href="#i-share"/></svg><span>Taklif qilish</span></button>
+        <button class="act" id="copyBtn"><svg class="ic ic-copy" viewBox="0 0 24 24"><use href="#i-copy"/></svg><span>Nusxalash</span></button>
+      </div>
+      <div class="linkpill" id="refLink">...</div>
 
-      <div class="linkbox" id="refLink">Havola yuklanmoqda...</div>
-      <button class="btn" id="inviteBtn"><svg class="ic ic-userplus" viewBox="0 0 24 24"><use href="#i-userplus"/></svg> Do‘stlarni taklif qilish</button>
-      <button class="btn secondary" id="copyBtn"><svg class="ic ic-copy" viewBox="0 0 24 24"><use href="#i-copy"/></svg> Havolani nusxalash</button>
+      <div class="menu">
+        <button class="menu-row" id="goFriends"><span class="mi c-purple"><svg class="ic ic-users" viewBox="0 0 24 24"><use href="#i-users"/></svg></span><span class="ml">Do‘stlarim</span><span class="mb" id="menuFriendsBadge">0</span><svg class="ic ic-chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></button>
+        <button class="menu-row" id="goHow"><span class="mi c-blue"><svg class="ic ic-help" viewBox="0 0 24 24"><use href="#i-help"/></svg></span><span class="ml">Qanday ishlaydi</span><svg class="ic ic-chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></button>
+        <button class="menu-row" id="refreshBtn"><span class="mi c-green"><svg class="ic ic-refresh" viewBox="0 0 24 24"><use href="#i-refresh"/></svg></span><span class="ml">Yangilash</span><svg class="ic ic-chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></button>
+      </div>
+
+      <div class="menu-title">Sozlamalar</div>
+      <div class="menu">
+        <div class="menu-row"><span class="mi c-pink"><svg class="ic ic-vibrate" viewBox="0 0 24 24"><use href="#i-vibrate"/></svg></span><span class="ml">Tebranish</span><span class="switch"><input type="checkbox" id="setHaptic"><i></i></span></div>
+        <div class="menu-row"><span class="mi c-gold"><svg class="ic ic-sparkle" viewBox="0 0 24 24"><use href="#i-sparkle"/></svg></span><span class="ml">Animatsiyalar</span><span class="switch"><input type="checkbox" id="setAnim"><i></i></span></div>
+      </div>
+
+      <div class="menu hidden-if-empty">
+        <button id="adminOpen" class="menu-row hidden"><span class="mi c-gold"><svg class="ic ic-gear" viewBox="0 0 24 24"><use href="#i-gear"/></svg></span><span class="ml">Admin panel</span><svg class="ic ic-chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></button>
+      </div>
     </div>
 
-    <div class="filter-row">
-      <button class="friend-filter active" data-filter="all">Barchasi</button>
-      <button class="friend-filter" data-filter="confirmed">Tasdiqlangan</button>
-      <button class="friend-filter" data-filter="pending">Kutilmoqda</button>
-      <button class="friend-filter" data-filter="left">Tark etgan</button>
+    <div id="subFriends" class="hidden">
+      <div class="sub-head"><button class="sub-back" data-sub="main"><svg class="ic ic-back" viewBox="0 0 24 24"><use href="#i-back"/></svg></button>Do‘stlarim</div>
+      <div class="card">
+        <div class="stats referral-stats">
+          <div class="stat"><b id="confirmedCount">0</b><small><svg class="ic ic-check" viewBox="0 0 24 24"><use href="#i-check"/></svg> Tasdiqlangan</small></div>
+          <div class="stat"><b id="pendingCount">0</b><small><svg class="ic ic-clock" viewBox="0 0 24 24"><use href="#i-clock"/></svg> Kutilmoqda</small></div>
+          <div class="stat"><b id="leftCount">0</b><small><svg class="ic ic-exit" viewBox="0 0 24 24"><use href="#i-exit"/></svg> Tark etgan</small></div>
+        </div>
+      </div>
+      <div class="filter-row">
+        <button class="friend-filter active" data-filter="all">Barchasi</button>
+        <button class="friend-filter" data-filter="confirmed">Tasdiqlangan</button>
+        <button class="friend-filter" data-filter="pending">Kutilmoqda</button>
+        <button class="friend-filter" data-filter="left">Tark etgan</button>
+      </div>
+      <div class="card friends-list" id="friendsList"><div class="empty">...</div></div>
     </div>
 
-    <div class="card friends-list" id="friendsList">
-      <div class="empty">Do‘stlar yuklanmoqda...</div>
+    <div id="subHow" class="hidden">
+      <div class="sub-head"><button class="sub-back" data-sub="main"><svg class="ic ic-back" viewBox="0 0 24 24"><use href="#i-back"/></svg></button>Qanday ishlaydi</div>
+      <div class="card steps">
+        <div class="step"><span class="mi c-purple"><svg class="ic ic-share" viewBox="0 0 24 24"><use href="#i-share"/></svg></span><b>Havolani ulashing</b></div>
+        <div class="step"><span class="mi c-blue"><svg class="ic ic-userplus" viewBox="0 0 24 24"><use href="#i-userplus"/></svg></span><b>Do‘st botga kiradi</b></div>
+        <div class="step"><span class="mi c-green"><svg class="ic ic-check" viewBox="0 0 24 24"><use href="#i-check"/></svg></span><b>Kanalga obuna bo‘ladi, ball sizga</b></div>
+      </div>
     </div>
   </section>
 
@@ -611,6 +664,8 @@ async function load(){
 }
 
 function openPage(page){
+  const tc=document.querySelector('.timer-card');if(tc)tc.classList.toggle('hidden',page!=='rating');
+  if(page==='profile')showSub('main');
   ['rating','profile','admin'].forEach(name=>{
     $(name+'Page').classList.toggle('hidden',name!==page);
   });
@@ -690,6 +745,53 @@ async function savePrizes(){
     openPage('profile');
   }catch(e){showToast(e.message)}
 }
+
+/* PATCH 5 */
+const SKEY='konkurs_settings';
+let settings={haptic:true,anim:true};
+try{Object.assign(settings,JSON.parse(localStorage.getItem(SKEY)||'{}'))}catch(e){}
+function saveSettings(){try{localStorage.setItem(SKEY,JSON.stringify(settings))}catch(e){}}
+function applySettings(){
+  document.body.classList.toggle('noanim',!settings.anim);
+  $('setHaptic').checked=settings.haptic;$('setAnim').checked=settings.anim;
+}
+function buzz(){if(settings.haptic){try{tg&&tg.HapticFeedback&&tg.HapticFeedback.impactOccurred('light')}catch(e){}}}
+function showSub(name){
+  ['Main','Friends','How'].forEach(n=>$('sub'+n).classList.toggle('hidden',n.toLowerCase()!==name));
+  window.scrollTo(0,0);
+}
+function renderExtra(){
+  const me=data.me||{},list=data.leaderboard||[],my=Number(me.score)||0;
+  const box=$('progressBox');
+  if(!list.length){box.classList.add('hidden')}
+  else{
+    box.classList.remove('hidden');
+    const higher=list.map(u=>Number(u.score)||0).filter(s=>s>my);
+    if(!higher.length){
+      $('progressText').innerHTML=ico('trophy')+'Siz birinchisiz!';
+      $('progressBar').style.width='100%';
+    }else{
+      const next=Math.min.apply(null,higher);
+      $('progressText').innerHTML=ico('trophy')+'Keyingi o‘ringacha: <b>'+(next-my)+'</b> ta';
+      $('progressBar').style.width=Math.round(my/next*100)+'%';
+    }
+  }
+  $('menuFriendsBadge').textContent=(data.friends||[]).length;
+}
+const _render=render;
+render=function(){_render();renderExtra()};
+$('setHaptic').onchange=e=>{settings.haptic=e.target.checked;saveSettings();buzz()};
+$('setAnim').onchange=e=>{settings.anim=e.target.checked;saveSettings();applySettings()};
+document.querySelectorAll('.switch').forEach(sw=>{
+  sw.parentElement.onclick=e=>{if(e.target.tagName!=='INPUT')sw.querySelector('input').click()};
+});
+document.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>showSub(b.dataset.sub));
+$('goFriends').onclick=()=>showSub('friends');
+$('goHow').onclick=()=>showSub('how');
+$('refreshBtn').onclick=async()=>{await load();showToast('Yangilandi')};
+document.querySelectorAll('.friend-filter').forEach(b=>b.onclick=()=>{friendFilter=b.dataset.filter;renderFriends()});
+document.addEventListener('click',e=>{if(e.target.closest('button'))buzz()});
+applySettings();
 
 $('inviteBtn').onclick=invite;
 $('copyBtn').onclick=copyLink;

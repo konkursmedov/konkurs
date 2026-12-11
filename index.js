@@ -142,6 +142,62 @@ function getLeaderboard() {
 
 // ================= RO'YXATDAN O'TKAZISH =================
 
+
+async function refreshReferralStatuses() {
+  let changed = false;
+
+  for (const user of Object.values(db.users)) {
+    if (!user.referrerId) continue;
+
+    try {
+      const member = await bot.telegram.getChatMember(
+        CHANNEL, Number(user.id)
+      );
+
+      const active =
+        ['creator', 'administrator', 'member'].includes(member.status) ||
+        (member.status === 'restricted' && member.is_member === true);
+
+      if (user.channelActive !== active) {
+        user.channelActive = active;
+        changed = true;
+      }
+    } catch (error) {
+      console.error('Referal tekshiruvi:', error.message);
+    }
+  }
+
+  if (changed) saveData();
+}
+
+function getFriendsData(referrerId) {
+  const friends = [];
+
+  for (const user of Object.values(db.users)) {
+    if (String(user.referrerId) !== String(referrerId)) continue;
+
+    friends.push({
+      id: String(user.id),
+      name: user.name || 'Foydalanuvchi',
+      photo: '/api/avatar/' + encodeURIComponent(String(user.id)),
+      status: user.channelActive === false ? 'left' : 'confirmed'
+    });
+  }
+
+  for (const [id, refId] of Object.entries(db.pendingRefs || {})) {
+    if (String(refId) === String(referrerId) && !db.users[id]) {
+      friends.push({
+        id,
+        name: 'Kutilayotgan foydalanuvchi',
+        photo: null,
+        status: 'pending'
+      });
+    }
+  }
+
+  return friends;
+}
+
 function registerUser(from, refId = null) {
   const id = String(from.id);
 
@@ -170,6 +226,7 @@ function registerUser(from, refId = null) {
     id,
     name: from.first_name || 'Foydalanuvchi',
     referrerId: validRef,
+    channelActive: true,
     joinedAt: new Date().toISOString()
   };
 
@@ -578,40 +635,38 @@ app.post('/api/admin/prizes', (req, res) => {
 });
 
 // Haqiqiy konkurs ma'lumotlari
-app.get('/api/contest', (req, res) => {
-  const initData = req.get('X-Init-Data') || '';
-
-  const myId = verifyInitData(initData);
+app.get('/api/contest', async (req, res) => {
+  const myId = verifyInitData(req.get('X-Init-Data') || '');
 
   if (!myId) {
-    return res.status(401).json({
-      error: 'Telegram foydalanuvchisi tasdiqlanmadi.'
-    });
+    return res.status(401).json({error:'Telegram foydalanuvchisi tasdiqlanmadi.'});
   }
 
-  // Faqat ro'yxatdan o'tgan foydalanuvchi
   const meUser = db.users[myId];
 
   if (!meUser) {
-    return res.status(403).json({
-      error: 'Avval bot orqali konkursga qo‘shiling.'
-    });
+    return res.status(403).json({error:'Avval bot orqali konkursga qo‘shiling.'});
   }
 
+  await refreshReferralStatuses();
+
   const leaderboard = getLeaderboard();
+  const myPosition = leaderboard.findIndex(user => user.id === myId);
+  const friends = getFriendsData(myId);
 
-  const myPosition = leaderboard.findIndex(
-    user => user.id === myId
-  );
-
-  const username = bot.botInfo.username;
+  const friendStats = {
+    all: friends.length,
+    confirmed: friends.filter(f => f.status === 'confirmed').length,
+    pending: friends.filter(f => f.status === 'pending').length,
+    left: friends.filter(f => f.status === 'left').length
+  };
 
   res.json({
     prizes: db.prizes || [],
     ends_at: db.ends_at,
-
     leaderboard: leaderboard.slice(0, 100),
-
+    friends,
+    friendStats,
     me: {
       id: meUser.id,
       name: meUser.name,
@@ -619,7 +674,7 @@ app.get('/api/contest', (req, res) => {
       score: getScore(myId),
       rank: myPosition + 1,
       isAdmin: isAdmin(myId),
-      link: `https://t.me/${username}?start=ref_${myId}`
+      link: `https://t.me/${bot.botInfo.username}?start=ref_${myId}`
     }
   });
 });

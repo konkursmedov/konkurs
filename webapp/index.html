@@ -212,6 +212,32 @@ body{
   font-weight:700;opacity:0;transition:.2s;pointer-events:none;
 }
 .toast.show{opacity:1}
+
+/* PROFIL ICHIDAGI REFERAL BO'LIMI */
+.referral-card{margin-top:12px}
+.referral-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.referral-stats .stat{min-width:0;padding:13px 5px}
+.referral-stats .stat b{font-size:23px}
+.referral-stats .stat small{font-size:10px;line-height:1.3}
+.referral-title{font-size:18px;font-weight:800;text-align:center;margin-top:20px}
+.referral-description{font-size:12px;line-height:1.6;color:#aaa;text-align:center}
+.filter-row{display:flex;gap:7px;overflow-x:auto;padding:14px 0;scrollbar-width:none}
+.filter-row::-webkit-scrollbar{display:none}
+.friend-filter{flex:0 0 auto;border:1px solid #39304f;background:#211b30;color:#c9c0dc;border-radius:22px;padding:9px 13px;font-size:11px;font-weight:700}
+.friend-filter.active{background:#7546c8;border-color:#9a6cf0;color:white}
+.friends-list{min-height:70px}
+.friend-row{display:flex;align-items:center;gap:11px;padding:12px 2px;border-bottom:1px solid #ffffff10}
+.friend-row:last-child{border-bottom:0}
+.friend-avatar{width:43px;height:43px;flex:0 0 43px;border-radius:50%;overflow:hidden;background:#49316c;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800}
+.friend-avatar img{width:100%;height:100%;object-fit:cover}
+.friend-info{flex:1;min-width:0}
+.friend-name{font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.friend-id{font-size:10px;color:#858095;margin-top:4px}
+.friend-status{font-size:10px;font-weight:700;padding:6px 8px;border-radius:12px;white-space:nowrap}
+.friend-status.confirmed{color:#6ee7a2;background:#173b2c}
+.friend-status.pending{color:#ffd477;background:#493719}
+.friend-status.left{color:#ff9999;background:#482525}
+
 </style>
 </head>
 <body>
@@ -256,35 +282,70 @@ body{
     </div>
   </section>
 
-  <section id="friendsPage" class="hidden">
-    <div class="section-title">👥 Do‘stlar</div>
-    <div class="card friend-card">
-      <div class="big-icon">🎁</div>
-      <h2>Do‘stlaringizni taklif qiling!</h2>
-      <p>Maxsus havolangizni ulashing. Do‘stlaringiz konkursga qo‘shilsa, reytingingiz oshadi.</p>
-      <div class="stats">
-        <div class="stat"><b id="friendCount">0</b><small>Taklif qilingan do‘stlar</small></div>
-        <div class="stat"><b id="friendRank">–</b><small>Reytingdagi o‘rningiz</small></div>
-      </div>
-      <div class="linkbox" id="refLink">Havola yuklanmoqda...</div>
-      <button class="btn" id="inviteBtn">➕ Do‘st qo‘shish</button>
-      <button class="btn secondary" id="copyBtn">Havolani nusxalash</button>
-    </div>
-  </section>
-
+  
   <section id="profilePage" class="hidden">
     <div class="section-title">👤 Mening profilim</div>
+
     <div class="card profile-top">
       <div class="avatar" id="profileAvatar">?</div>
       <h2 id="profileName">Yuklanmoqda...</h2>
       <p>Telegram ishtirokchisi</p>
+
       <div class="stats">
-        <div class="stat"><b id="profileRank">–</b><small>Reytingdagi o‘rin</small></div>
-        <div class="stat"><b id="profileScore">0</b><small>Taklif qilingan do‘stlar</small></div>
+        <div class="stat">
+          <b id="profileRank">–</b>
+          <small>Reytingdagi o‘rin</small>
+        </div>
+        <div class="stat">
+          <b id="profileScore">0</b>
+          <small>Tasdiqlangan do‘stlar</small>
+        </div>
       </div>
+
       <button id="adminOpen" class="admin-button hidden">⚙️ ADMIN PANEL</button>
     </div>
+
+    <div class="section-title">👥 Taklif qilgan do‘stlarim</div>
+
+    <div class="card referral-card">
+      <div class="stats referral-stats">
+        <div class="stat">
+          <b id="confirmedCount">0</b>
+          <small>✅ Tasdiqlangan</small>
+        </div>
+        <div class="stat">
+          <b id="pendingCount">0</b>
+          <small>⏳ Kutilmoqda</small>
+        </div>
+        <div class="stat">
+          <b id="leftCount">0</b>
+          <small>🚪 Tark etgan</small>
+        </div>
+      </div>
+
+      <div class="referral-title">Do‘stlaringizni taklif qiling!</div>
+      <p class="referral-description">
+        Maxsus havolangizni ulashing. Do‘stlaringiz bot orqali konkursga qo‘shilib,
+        kanalga obuna bo‘lsa, tasdiqlangan hisoblanadi.
+      </p>
+
+      <div class="linkbox" id="refLink">Havola yuklanmoqda...</div>
+      <button class="btn" id="inviteBtn">➕ Do‘stlarni taklif qilish</button>
+      <button class="btn secondary" id="copyBtn">Havolani nusxalash</button>
+    </div>
+
+    <div class="filter-row">
+      <button class="friend-filter active" data-filter="all">Barchasi</button>
+      <button class="friend-filter" data-filter="confirmed">Tasdiqlangan</button>
+      <button class="friend-filter" data-filter="pending">Kutilmoqda</button>
+      <button class="friend-filter" data-filter="left">Tark etgan</button>
+    </div>
+
+    <div class="card friends-list" id="friendsList">
+      <div class="empty">Do‘stlar yuklanmoqda...</div>
+    </div>
   </section>
+
 
   <section id="adminPage" class="hidden">
     <div class="section-title">⚙️ Sovrinlarni boshqarish</div>
@@ -304,7 +365,6 @@ body{
 <nav class="nav">
   <div class="nav-inner">
     <button class="active" data-page="rating"><span class="ico">🏆</span>Reyting</button>
-    <button data-page="friends"><span class="ico">👥</span>Do‘stlar</button>
     <button data-page="profile"><span class="ico">👤</span>Profil</button>
   </div>
 </nav>
@@ -350,6 +410,53 @@ function prizeHTML(prize){
     '<span>' + esc(prize.label) + '</span></div>';
 }
 
+
+let friendFilter = 'all';
+
+function renderFriends(){
+  const friends = data?.friends || [];
+  const stats = data?.friendStats || {};
+
+  $('confirmedCount').textContent = stats.confirmed ?? 0;
+  $('pendingCount').textContent = stats.pending ?? 0;
+  $('leftCount').textContent = stats.left ?? 0;
+
+  const filtered = friendFilter === 'all'
+    ? friends
+    : friends.filter(friend => friend.status === friendFilter);
+
+  $('friendsList').innerHTML = filtered.length
+    ? filtered.map(friend => {
+        const status = friend.status || 'pending';
+        const labels = {
+          confirmed: 'Tasdiqlangan',
+          pending: 'Kutilmoqda',
+          left: 'Kanalni tark etgan'
+        };
+
+        const avatar = friend.photo
+          ? '<img src="' + esc(friend.photo) + '" onerror="this.parentElement.textContent=\'' +
+            esc((friend.name || '?').charAt(0).toUpperCase()) + '\'" alt="">'
+          : esc((friend.name || '?').trim().charAt(0).toUpperCase());
+
+        return '<div class="friend-row">' +
+          '<div class="friend-avatar">' + avatar + '</div>' +
+          '<div class="friend-info">' +
+            '<div class="friend-name">' + esc(friend.name || 'Foydalanuvchi') + '</div>' +
+            '<div class="friend-id">ID: ' + esc(friend.id || '') + '</div>' +
+          '</div>' +
+          '<span class="friend-status ' + esc(status) + '">' +
+            esc(labels[status] || 'Kutilmoqda') +
+          '</span>' +
+        '</div>';
+      }).join('')
+    : '<div class="empty">Bu bo‘limda hozircha foydalanuvchilar yo‘q.</div>';
+
+  document.querySelectorAll('.friend-filter').forEach(button => {
+    button.classList.toggle('active', button.dataset.filter === friendFilter);
+  });
+}
+
 function render(){
   const list=data.leaderboard||[],me=data.me||{};
   $('board').innerHTML=list.length?list.map((u,i)=>`
@@ -366,13 +473,12 @@ function render(){
   `).join(''):'<div class="empty">Hozircha qatnashchilar yo‘q.</div>';
 
   const score=Number(me.score)||0,rank=me.rank||'–';
-  $('friendCount').textContent=score;
-  $('friendRank').textContent=rank;
-  $('profileRank').textContent=rank;
-  $('profileScore').textContent=score;
+$('profileRank').textContent=rank;
+  $('profileScore').textContent=data.friendStats?.confirmed ?? score;
   $('profileName').textContent=me.name||'Ishtirokchi';
   $('profileAvatar').innerHTML=avatarHTML(me);
   $('refLink').textContent=me.link||'Havola mavjud emas';
+  renderFriends();
 
   if(me.isAdmin){
     $('adminOpen').classList.remove('hidden');
@@ -433,7 +539,7 @@ async function load(){
 }
 
 function openPage(page){
-  ['rating','friends','profile','admin'].forEach(name=>{
+  ['rating','profile','admin'].forEach(name=>{
     $(name+'Page').classList.toggle('hidden',name!==page);
   });
   document.querySelectorAll('.nav button').forEach(btn=>{

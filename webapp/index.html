@@ -305,6 +305,11 @@ body{
 .m1{color:#f2c94c;animation:bob 2.6s ease-in-out infinite}
 .m2{color:#d5d9e2}
 .m3{color:#e39a6e}
+
+/* ===== PATCH 4: full screen ===== */
+body{padding-top:calc(var(--tg-safe-area-inset-top,env(safe-area-inset-top,0px)) + var(--tg-content-safe-area-inset-top,0px))}
+.nav{bottom:max(12px,var(--tg-safe-area-inset-bottom,0px),env(safe-area-inset-bottom,0px))}
+.header{padding-top:12px}
 </style>
 </head>
 <body>
@@ -436,6 +441,9 @@ body{
 const tg = window.Telegram?.WebApp;
 if(tg){
   tg.ready();tg.expand();
+  try{tg.disableVerticalSwipes&&tg.disableVerticalSwipes()}catch(e){}
+  try{if(tg.requestFullscreen&&!tg.isFullscreen)tg.requestFullscreen()}catch(e){}
+  /* PATCH 4 */
   try{tg.setHeaderColor('#101014');tg.setBackgroundColor('#101014')}catch(e){}
 }
 

@@ -340,24 +340,42 @@ async function showSubscription(ctx, edit = false) {
   }
 }
 
+const WELCOME_EMOJI = '5474546992598264488';
+const KONKURS_BTN_EMOJI = '5424818078833715060';
+
+function contestMarkup(withEmoji) {
+  const btn = { text: 'Konkurs', web_app: { url: WEBAPP_URL } };
+  if (withEmoji) btn.icon_custom_emoji_id = KONKURS_BTN_EMOJI;
+  return { inline_keyboard: [[btn]] };
+}
+
 async function showContest(ctx, edit = false, returning = false) {
-  const text = returning ? '🏆 Konkursga qaytganingiz bilan!\n\nReyting va do‘stlaringizni ko‘rish uchun tugmani bosing.' :
-    '🎉 OBUNA TASDIQLANDI!\n\n' +
-    'Konkursga xush kelibsiz!\n\n' +
-    'Do‘stlaringizni taklif qiling va ball to‘plang.\n\n' +
-    '🏆 Reyting, sovrinlar va natijalarni ko‘rish uchun quyidagi tugmani bosing.';
+  const attempts = returning
+    ? [
+        { text: 'Konkursga kirish uchun tugmani bosing.', extra: { reply_markup: contestMarkup(true) } },
+        { text: 'Konkursga kirish uchun tugmani bosing.', extra: { reply_markup: contestMarkup(false) } }
+      ]
+    : (() => {
+        const body = 'Konkursda ishtirok etish uchun Konkurs tugmasini bosing va konkursda qatnashing !';
+        return [
+          {
+            text: '<tg-emoji emoji-id="' + WELCOME_EMOJI + '">🎁</tg-emoji> ' + body,
+            extra: { parse_mode: 'HTML', reply_markup: contestMarkup(true) }
+          },
+          { text: '🎁 ' + body, extra: { reply_markup: contestMarkup(false) } }
+        ];
+      })();
 
-  if (edit) {
-    return ctx.editMessageText(
-      text,
-      contestKeyboard()
-    ).catch(() => {});
+  for (const a of attempts) {
+    try {
+      return edit
+        ? await ctx.editMessageText(a.text, a.extra)
+        : await ctx.reply(a.text, a.extra);
+    } catch (e) {
+      if (String(e.message).includes('not modified')) return;
+      console.error('Konkurs xabari xatosi:', e.message);
+    }
   }
-
-  return ctx.reply(
-    text,
-    contestKeyboard()
-  );
 }
 
 // ================= TELEGRAM START =================
@@ -408,9 +426,11 @@ bot.action('check_sub', async ctx => {
 
   const savedRef = db.pendingRefs[userId] || null;
 
-  registerUser(ctx.from, savedRef);
+  const isNew = registerUser(ctx.from, savedRef);
 
-  return showContest(ctx, true);
+  await ctx.answerCbQuery().catch(() => {});
+
+  return showContest(ctx, true, !isNew);
 });
 
 // ================= ADMIN STATISTIKA =================
